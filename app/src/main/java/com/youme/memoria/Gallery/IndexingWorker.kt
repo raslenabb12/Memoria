@@ -15,7 +15,7 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.youme.memoria.ImageSizeUtil
+import com.youme.memoria.ImageUtil
 import com.youme.memoria.MainActivity
 import com.youme.memoria.MemoriaApp
 import com.youme.memoria.R
@@ -59,9 +59,9 @@ class IndexingWorker(
                 try {
                     val encodedImage =
                         repo.encodeImage(context, uri)
-                    val sizeData = ImageSizeUtil.getImageDimensions(context,uri)
-                    val photoMetaData = ImageSizeUtil.getPhotoMetadata(context,uri)
-                    val cameraInfo = ImageSizeUtil.getCameraInfo(context,uri)
+                    val sizeData = ImageUtil.getImageDimensions(context,uri)
+                    val photoMetaData = ImageUtil.getPhotoMetadata(context,uri)
+                    val cameraInfo = ImageUtil.getCameraInfo(context,uri)
                     repo.saveEmbedding(
                         uri.toString(),
                         encodedImage,
@@ -103,7 +103,9 @@ class IndexingWorker(
             }
             return Result.success(workDataOf(KEY_DONE to done))
         } finally {
-            withContext(NonCancellable) { repo.unloadModel() }
+            withContext(NonCancellable) {
+                repo.unloadModel()
+            }
         }
     }
     private fun openAppIntent(): PendingIntent {

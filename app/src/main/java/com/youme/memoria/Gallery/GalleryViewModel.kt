@@ -1,10 +1,6 @@
 package com.youme.memoria.Gallery
 
 import android.content.ContentResolver
-import android.content.ContentUris
-import android.content.Context
-import android.net.Uri
-import android.provider.MediaStore
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,16 +9,8 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.youme.memoria.ImageLoading.ImageUriItem
-import com.youme.memoria.ImageSizeUtil
 import com.youme.memoria.imageViewer.ImageViewerPagingSource
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.withContext
 
 
 class GalleryRepository(private val contentResolver: ContentResolver) {

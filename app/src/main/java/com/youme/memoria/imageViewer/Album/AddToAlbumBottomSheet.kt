@@ -73,7 +73,7 @@ class AddToAlbumBottomSheet(private val uri : String) : BottomSheetDialogFragmen
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
-                albumViewModel.getAlbums(uri).collectLatest {data->
+                albumViewModel.getAlbumsWithImageCheck(uri).collectLatest {data->
                     requireView().findViewById<View>(R.id.emptyState).isVisible=data.isEmpty()
                     Adapter.submitData(data)
 

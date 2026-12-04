@@ -132,61 +132,118 @@
         </com.google.android.material.tabs.TabLayout>
     </androidx.cardview.widget.CardView>
 
-    <androidx.cardview.widget.CardView
-        android:id="@+id/addImageContainer"
+    <LinearLayout
+        android:id="@+id/linearLayout2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
-        android:visibility="gone"
-        app:cardBackgroundColor="@color/neutral_17"
-        app:cardCornerRadius="15dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        android:orientation="vertical"
         app:layout_constraintTop_toBottomOf="@+id/cardView">
 
-        <LinearLayout
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/presetGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:singleSelection="true">
 
-            android:layout_width="match_parent"
-            android:layout_height="90dp"
-            android:layout_margin="5dp"
-            android:orientation="horizontal">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/imagesRec"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1" />
-
-            <LinearLayout
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLoose"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:orientation="vertical">
+                android:checkable="true"
+                android:fontFamily="@font/hanken_grotesk"
+                android:text="Loose"
+                android:textStyle="bold"
+                app:checkedIcon="@drawable/baseline_check_24"
+                app:checkedIconEnabled="true"
+                app:chipBackgroundColor="#52521D"
+                app:chipStrokeWidth="0dp"
+                app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Large" />
 
-                <Button
-                    android:id="@+id/button21"
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipBalanced"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:checked="true"
+                android:fontFamily="@font/hanken_grotesk"
+                android:text="Balanced"
+                android:textStyle="bold"
+                app:checkedIcon="@drawable/baseline_check_24"
+                app:checkedIconEnabled="true"
+                app:chipBackgroundColor="#366A31"
+                app:chipStrokeWidth="0dp"
+                app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Large" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipStrict"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:fontFamily="@font/hanken_grotesk"
+                android:text="Strict"
+                android:textStyle="bold"
+                app:checkedIcon="@drawable/baseline_check_24"
+                app:checkedIconEnabled="true"
+                app:chipBackgroundColor="#4B1616"
+                app:chipStrokeWidth="0dp"
+                app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Large" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/addImageContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="16dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/neutral_17"
+            app:cardCornerRadius="15dp">
+
+            <LinearLayout
+
+                android:layout_width="match_parent"
+                android:layout_height="90dp"
+                android:layout_margin="5dp"
+                android:orientation="horizontal">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/imagesRec"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1" />
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:fontFamily="@font/hanken_grotesk"
-                    android:text="Add"
-                    android:textStyle="bold"
-                    app:icon="@drawable/baseline_add_24" />
+                    android:orientation="vertical">
 
-                <Button
-                    android:id="@+id/button22"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/hanken_grotesk"
-                    android:text="Delete"
-                    android:textStyle="bold"
-                    android:visibility="gone"
-                    app:iconGravity="textStart" />
+                    <Button
+                        android:id="@+id/button21"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/hanken_grotesk"
+                        android:text="Add"
+                        android:textStyle="bold"
+                        app:icon="@drawable/baseline_add_24" />
+
+                    <Button
+                        android:id="@+id/button22"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/hanken_grotesk"
+                        android:text="Delete"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        app:iconGravity="textStart" />
+                </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
+
+        </androidx.cardview.widget.CardView>
+    </LinearLayout>
 
     <androidx.cardview.widget.CardView
         android:id="@+id/cardView8"
@@ -199,7 +256,7 @@
         app:cardCornerRadius="15dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/addImageContainer">
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout2">
 
         <LinearLayout
             android:layout_width="match_parent"

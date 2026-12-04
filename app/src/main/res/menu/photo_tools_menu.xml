@@ -3,8 +3,12 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/share"
+        android:id="@+id/share_image"
         android:icon="@drawable/outline_share_24"
         android:title="Share"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/open_image"
+        android:icon="@drawable/baseline_open_in_new_24"
+        android:title="Open" />
 </menu>

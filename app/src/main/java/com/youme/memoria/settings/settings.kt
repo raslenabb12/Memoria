@@ -147,7 +147,6 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
     private fun setupIndexingUi(){
         val progressLog = requireView().findViewById<TextView>(R.id.textView7)
         val progressBar = requireView().findViewById<LinearProgressIndicator>(R.id.progressBar2)
-        val statusLog = requireView().findViewById<TextView>(R.id.textView6)
         val etaLog = requireView().findViewById<TextView>(R.id.textView5)
 
         val pauseBt = requireView().findViewById<MaterialButton>(R.id.button3)
@@ -158,7 +157,6 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
                     try {
                         when (state) {
                             is IndexingViewModel.IndexingState.Ready -> {
-                                statusLog.text = "Status: Ready"
                                 progressLog.text = "${state.processed}/${state.total}"
                                 progressBar.max = state.total
                                 progressBar.progress = state.processed
@@ -176,7 +174,6 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
                             }
 
                             is IndexingViewModel.IndexingState.Running -> {
-                                statusLog.text = "Status: Running"
                                 progressLog.text = "${state.processed}/${state.total}"
                                 progressBar.max = state.total
                                 progressBar.progress = state.processed
@@ -199,14 +196,13 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
                             }
 
                             is IndexingViewModel.IndexingState.Idle -> {
-                                statusLog.text = "Status: Idle"
+
                             }
 
                             is IndexingViewModel.IndexingState.Completed -> {
                                 pauseBt.isEnabled = false
                                 resumeBt.isEnabled = false
                                 etaLog.isVisible = false
-                                statusLog.text = "Status: Completed"
                                 progressLog.text = "${state.total}/${state.total}"
 
                                 progressBar.apply {

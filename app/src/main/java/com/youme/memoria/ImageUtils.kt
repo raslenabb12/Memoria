@@ -5,8 +5,10 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.exifinterface.media.ExifInterface
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-object ImageSizeUtil {
+object ImageUtil {
     fun getImageDimensions(context: Context, uri: Uri): Pair<Int, Int>? {
         return try {
             val options = BitmapFactory.Options().apply {
@@ -49,4 +51,16 @@ object ImageSizeUtil {
             null to null
         }
     }
+    public suspend fun uriExists(context: Context,uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        try {
+            context.contentResolver.query(
+                uri,
+                arrayOf(MediaStore.Images.Media._ID),
+                null, null, null
+            )?.use { it.moveToFirst() } ?: false
+        } catch (e: Exception) {
+            false
+        }
+    }
+
 }

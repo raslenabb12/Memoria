@@ -21,16 +21,21 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.PagingData
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.carousel.CarouselLayoutManager
+import com.google.android.material.carousel.CarouselSnapHelper
+import com.google.android.material.carousel.HeroCarouselStrategy
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.youme.memoria.ImageLoading.ImagePagingAdapter
 import com.youme.memoria.PhotoRepository
@@ -43,10 +48,13 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class GalleryFragement  : Fragment(R.layout.gallery_layout){
-
     private lateinit var Adapter: GalleryDateAdapter
-
     private lateinit var repo: PhotoRepository
+    private lateinit var viewModel: GalleryViewModel
+
+
+
+
     private lateinit var observer: GalleryObserver
     private  var imageEncodingJob: Job?=null
     private val imglist = mutableListOf<Uri>()
@@ -64,6 +72,9 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
 
         super.onViewCreated(view, savedInstanceState)
         repo = PhotoRepository(requireContext())
+
+        viewModel = GalleryViewModel(GalleryRepository(requireContext().contentResolver))
+
 
         Adapter = GalleryDateAdapter(){uri->
             viewLifecycleOwner.lifecycleScope.launch {
@@ -85,6 +96,7 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
             adapter = Adapter
         }
 
+
         observer = GalleryObserver(Handler(Looper.getMainLooper()))
 
 
@@ -105,11 +117,12 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
 
     }
     private fun loadGallery() {
-        val viewModel = GalleryViewModel(GalleryRepository(requireContext().contentResolver))
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
                 viewModel.galleryFlow.collectLatest { pagingData ->
                     Adapter.submitData(pagingData)
+
                 }
 
 

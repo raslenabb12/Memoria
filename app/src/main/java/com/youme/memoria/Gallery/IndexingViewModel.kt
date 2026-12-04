@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
 import android.os.BatteryManager
-import android.os.PowerManager
 import android.provider.MediaStore
 import android.text.format.Formatter
 import android.util.Log
@@ -18,32 +17,25 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.OverwritingInputMerger
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import androidx.work.setInputMerger
-import com.youme.memoria.Gallery.IndexingViewModel.IndexingState
-import com.youme.memoria.ImageSizeUtil
 import com.youme.memoria.PhotoRepository
 import com.youme.memoria.roomCach.PhotosDatabase
 import com.youme.memoria.settings.FoldersManager.FolderPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.coroutines.cancellation.CancellationException
+
 enum class ThermalStatus { GREEN, ORANGE, RED }
 data class FolderInfo(
     val rank: Int  = 0,

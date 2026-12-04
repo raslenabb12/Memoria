@@ -40,6 +40,7 @@ class AlbumViewerAdapter(
 
         Glide.with(holder.itemView.context)
             .load(photo.uri)
+            .error(R.drawable.baseline_broken_image_24)
             .transition(DrawableTransitionOptions.withCrossFade(300)).into(holder.imageView)
 
         val isSelected = selected.contains(photo.uri)

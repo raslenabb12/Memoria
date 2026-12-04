@@ -12,8 +12,8 @@ android {
         applicationId = "com.youme.memoria"
         minSdk = 28
         targetSdk = 36
-        versionCode = 12
-        versionName = "v1.10.0-Beta"
+        versionCode = 14
+        versionName = "v1.11.1-Beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -84,6 +84,6 @@ dependencies {
     implementation("io.github.panpf.zoomimage:zoomimage-view-glide:1.4.0")
 
 
-
+    implementation("androidx.sqlite:sqlite-bundled:2.7.1")
 
 }

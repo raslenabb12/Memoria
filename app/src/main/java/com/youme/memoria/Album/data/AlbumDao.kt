@@ -1,5 +1,6 @@
 package com.youme.memoria.Album.data
 
+import androidx.core.net.toUri
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
@@ -9,7 +10,11 @@ import androidx.room.Relation
 import androidx.room.Transaction
 import com.youme.memoria.roomCach.AlbumEntity
 import com.youme.memoria.roomCach.AlbumPhotoEntity
+import com.youme.memoria.roomCach.AlbumsList
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlin.collections.map
 
 @Dao
 interface AlbumDao{
@@ -64,8 +69,57 @@ interface AlbumDao{
     @Query(""" update album set centroidEmbedding=:embeddings where id=:albumId """)
     suspend fun updateCentroidEmbedding(albumId: String,embeddings: ByteArray)
 
-    @Transaction
+
+    @Query("""
+    SELECT albumId, uri, photoCount FROM (
+        SELECT albumId, uri,
+               ROW_NUMBER() OVER (PARTITION BY albumId ORDER BY uri) AS rn,
+               COUNT(*) OVER (PARTITION BY albumId) AS photoCount
+        FROM album_photo
+    ) WHERE rn <= :limit
+""")
+    fun getLimitedPhotos(limit: Int): Flow<List<AlbumPhotoPreview>>
+
+
+
+    data class AlbumPhotoPreview(
+        val albumId: String,
+        val uri: String,
+        val photoCount: Int
+    )
+
+    @Query("SELECT EXISTS(SELECT 1 FROM album_photo WHERE albumId = :albumId and uri =:photo)")
+    suspend fun doesPhotoExistsInAlbum(albumId: String,photo: String): Boolean
+
+
+
     @Query("SELECT * FROM album")
-    fun getAlbumsWithPhotos(): Flow<List<AlbumWithPhotos>>
+    fun getAlbumsFlow(): Flow<List<AlbumEntity>>
+
+    fun getAlbumsWithPhotos(limit: Int = 4): Flow<List<AlbumsList>> =
+        combine(getAlbumsFlow(), getLimitedPhotos(limit)) { albums, photos ->
+            val byAlbum = photos.groupBy { it.albumId }
+
+            albums.map {album->
+                val images = byAlbum[album.id].orEmpty()
+                AlbumsList(album.id,album.name,images.map { it.uri.toUri() },images.getOrNull(0)?.photoCount?:0)
+            }
+        }
+
+
+
+
+    fun getAlbumsWithPhotosWithImageCheck(photo: String, limit: Int = 4): Flow<List<AlbumsList>> =
+        combine(getAlbumsFlow(), getLimitedPhotos(limit)) { albums, photos ->
+            val byAlbum = photos.groupBy { it.albumId }
+            albums.map {album->
+                val images = byAlbum[album.id].orEmpty()
+                AlbumsList(album.id,album.name,images.map { it.uri.toUri() },
+                    images.getOrNull(0)?.photoCount?:0, containsImage = doesPhotoExistsInAlbum(album.id,photo))
+            }
+
+        }
+
+
 
 }

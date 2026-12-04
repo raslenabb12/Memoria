@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.RadioGroup
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
@@ -24,10 +25,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
 import com.youme.memoria.Album.AlbumViewer.AlbumViewerAdapter
+import com.youme.memoria.Preset
 import com.youme.memoria.R
 import com.youme.memoria.roomCach.AlbumPhotoEntity
 import kotlinx.coroutines.flow.collectLatest
@@ -45,6 +48,7 @@ class CreateAlbumBottomFrag : BottomSheetDialogFragment(R.layout.create_album_bo
     private var title : String = ""
     private var startMode: Int = 0
     private var autoUpdate : Boolean=true
+    private var confPreset : Float = 0.19f
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -55,13 +59,13 @@ class CreateAlbumBottomFrag : BottomSheetDialogFragment(R.layout.create_album_bo
         setupStartMode()
         setupAutoUpdate()
         setupAddImageRefrence()
-
+        setupConfPreset()
 
         val submitButton =requireView().findViewById<MaterialButton>(R.id.button9)
         val cancelButton = requireView().findViewById<MaterialButton>(R.id.button10)
         submitButton.setOnClickListener {
             if(title.isNotEmpty()){
-               viewModuel.createAlbum(title,startMode,autoUpdate)
+               viewModuel.createAlbum(title,startMode,autoUpdate,confPreset)
                 dismiss()
             }
 
@@ -83,12 +87,13 @@ class CreateAlbumBottomFrag : BottomSheetDialogFragment(R.layout.create_album_bo
     private fun setupStartMode(){
         val tablayout = requireView().findViewById<TabLayout>(R.id.startIndixTable)
         val addToImageContainer = requireView().findViewById<View>(R.id.addImageContainer)
+        val confPreset = requireView().findViewById<ChipGroup>(R.id.presetGroup)
         tablayout.addOnTabSelectedListener(
             object : TabLayout.OnTabSelectedListener {
                 override fun onTabSelected(tab: TabLayout.Tab) {
                     startMode=tablayout.selectedTabPosition
                     addToImageContainer.isVisible = (tablayout.selectedTabPosition==1)
-
+                    confPreset.isVisible = (tablayout.selectedTabPosition==0)
                 }
 
                 override fun onTabUnselected(tab: TabLayout.Tab) {}
@@ -96,6 +101,20 @@ class CreateAlbumBottomFrag : BottomSheetDialogFragment(R.layout.create_album_bo
                 override fun onTabReselected(tab: TabLayout.Tab) {}
             }
         )
+    }
+    private fun setupConfPreset(){
+        val confPresetGroup = requireView().findViewById<ChipGroup>(R.id.presetGroup)
+
+        confPresetGroup.setOnCheckedStateChangeListener { group, ids  ->
+            val value = when (ids.firstOrNull()) {
+                R.id.chipLoose -> .17f
+                R.id.chipBalanced -> .19f
+                R.id.chipStrict -> .21f
+                else -> return@setOnCheckedStateChangeListener
+            }
+            confPreset = value
+        }
+
     }
     private fun setupAddImageRefrence(){
         val recyclerView = requireView().findViewById<RecyclerView>(R.id.imagesRec)

@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.youme.memoria.Album.data.AlbumDao
 import com.youme.memoria.roomCach.MIGRATION_3_4
 import com.youme.memoria.roomCach.MIGRATION_4_5
@@ -24,7 +25,8 @@ abstract class PhotosDatabase : RoomDatabase() {
                     context.applicationContext,
                     PhotosDatabase::class.java,
                     "photo_db"
-                ).addMigrations(MIGRATION_3_4, MIGRATION_4_5).build().also { INSTANCE = it }
+                ).setDriver(BundledSQLiteDriver())
+                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5).build().also { INSTANCE = it }
             }
         }
     }

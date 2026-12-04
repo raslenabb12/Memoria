@@ -37,16 +37,12 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
 
     val refrenceImages = MutableStateFlow<List<Uri>>(emptyList())
 
-    val albums = dao.getAlbumsWithPhotos()
-        .map { list -> list.map { AlbumsList(it.album.id,it.album.name, it.photos.take(4).map { p -> p.uri.toUri() }, size = it.photos.size) } }
+
+
+    val albumsFlow  = dao.getAlbumsWithPhotos()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val albumPhotos = MutableStateFlow<List<AlbumPhotoEntity>>(emptyList())
-
-
-
-    fun getAlbums(uri : String)  = dao.getAlbumsWithPhotos()
-        .map { list -> list.map { AlbumsList(it.album.id,it.album.name, it.photos.take(4).map { p -> p.uri.toUri() }, size = it.photos.size,it.photos.any {image -> image.uri==uri }) } }
+    fun getAlbumsWithImageCheck(uri : String)  = dao.getAlbumsWithPhotosWithImageCheck(uri)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun getAlbumPhotos(albumId : String) = dao.getAlbumsPhotos(albumId)
@@ -109,10 +105,10 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
         }
     }
 
-    private fun updateEmbeddingsByNameSearch(albumName:String,albumId: String){
+    private fun updateEmbeddingsByNameSearch(albumName:String,albumId: String,conf : Float = 0.19f){
         viewModelScope.launch {
             photoRepo.initializeTextModel()
-            val photosList = photoRepo.search(albumName,photoDao.getAll(), 0.19f)
+            val photosList = photoRepo.search(albumName,photoDao.getAll(), conf)
             albumRepo.addPhotosToAlbum(photosList.map { AlbumPhotoEntity(albumId,it.first.uri) })
             dao.updateCentroidEmbedding(albumId,albumRepo.computeCentroid(photosList.map { it.first.embedding.toFloatArray() }).toByteArray())
         }
@@ -140,12 +136,12 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
         }
     }
 
-    fun createAlbum(title: String, startMode: Int, autoUpdate: Boolean){
+    fun createAlbum(title: String, startMode: Int, autoUpdate: Boolean,conf : Float = 0.19f){
         viewModelScope.launch {
             val albumId = UUID.randomUUID().toString()
             albumRepo.addAlbum(albumId,title,autoUpdate)
             when (startMode){
-                0->{ viewModelScope.launch { updateEmbeddingsByNameSearch(title,albumId) }}
+                0->{ viewModelScope.launch { updateEmbeddingsByNameSearch(title,albumId,conf) }}
                 1->{
                     viewModelScope.launch {
                         photoRepo.initializeImageModel()

@@ -449,17 +449,16 @@ class searchActivity : AppCompatActivity() {
 
         }
     }
-    private fun setupPadding(){}
 
-//    private fun setupPadding(){
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.linearLayout2)) { view, insets ->
-//            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-//
-//            val params = view.layoutParams as ViewGroup.MarginLayoutParams
-//            params.topMargin = systemBars.top
-//            view.layoutParams = params
-//
-//            insets
-//        }
-//    }
+    private fun setupPadding(){
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.app_bar_layout)) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            val params = view.layoutParams as ViewGroup.MarginLayoutParams
+            params.topMargin = systemBars.top
+            view.layoutParams = params
+
+            insets
+        }
+    }
 }

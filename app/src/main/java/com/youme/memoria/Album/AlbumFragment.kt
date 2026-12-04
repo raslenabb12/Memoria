@@ -73,7 +73,7 @@ class AlbumFragment : Fragment(R.layout.album_layout) {
         val emptyState = requireView().findViewById<View>(R.id.emptyState)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
-                viewModuel.albums.collectLatest {data->
+                viewModuel.albumsFlow.collectLatest {data->
                     emptyState.isVisible=data.isEmpty()
                     Adapter.submitData(data)
 

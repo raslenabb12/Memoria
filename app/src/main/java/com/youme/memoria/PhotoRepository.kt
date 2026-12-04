@@ -7,11 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.provider.MediaStore
-import android.util.Log
-import androidx.core.net.toUri
-import androidx.room.Query
 import com.youme.memoria.Encoder.MemoriaEncoder
-import com.youme.memoria.ImageLoading.ImageUriItem
 import com.youme.memoria.roomCach.FolderCount
 import com.youme.memoria.roomCach.PhotoEntity
 import com.youme.memoria.roomCach.PhotosDatabase
@@ -125,9 +121,9 @@ class PhotoRepository(context: Context) {
             val bitmap = uriToBitmap(context, uri)
             try {
                 val encodedImage= memoriaEncoder.encodeImage(bitmap)
-                val sizeData = ImageSizeUtil.getImageDimensions(context,uri)
-                val photoMetaData = ImageSizeUtil.getPhotoMetadata(context,uri)
-                val cameraInfo = ImageSizeUtil.getCameraInfo(context,uri)
+                val sizeData = ImageUtil.getImageDimensions(context,uri)
+                val photoMetaData = ImageUtil.getPhotoMetadata(context,uri)
+                val cameraInfo = ImageUtil.getCameraInfo(context,uri)
                 saveEmbedding(
                     uri.toString(),
                     encodedImage,
@@ -233,6 +229,9 @@ class PhotoRepository(context: Context) {
 
     suspend fun unloadModel() = imageModelMutex.withLock {memoriaEncoder.close()}
     fun unloadImageModel() = memoriaEncoder.freeImageEncoder()
+    fun unloadTextModel() = memoriaEncoder.freeTextEncoder()
+
+
 
     val folderPrefs = FolderPrefs(context)
 

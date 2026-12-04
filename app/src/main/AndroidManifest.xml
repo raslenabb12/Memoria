@@ -28,7 +28,6 @@
         </activity>
         <activity android:name=".search.searchActivity" android:exported="true"
             android:label="Search Image">
-            >
 
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

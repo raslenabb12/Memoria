@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         app:itemBackground="@color/neutral_10"
         app:itemTextAppearanceActive="@style/customText"
-        app:itemTextAppearanceActiveBoldEnabled="true"
+        app:itemTextAppearanceActiveBoldEnabled="false"
         app:labelVisibilityMode="selected"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
