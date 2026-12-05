@@ -24,7 +24,9 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+
             </intent-filter>
+
         </activity>
         <activity android:name=".search.searchActivity" android:exported="true"
             android:label="Search Image">
@@ -34,6 +36,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
             </intent-filter>
+            <intent-filter>
+
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="memoria" android:host="search" />
+            </intent-filter>
+
         </activity>
         <activity android:name=".imageViewer.imageViewerActivity" android:exported="false" />
         <activity android:name=".onboarding.SetupScreen" android:exported="false"/>

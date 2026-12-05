@@ -1,11 +1,9 @@
 package com.youme.memoria.search
 
-import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.os.PersistableBundle
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -13,32 +11,22 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.PopupWindow
-import android.widget.ProgressBar
 import android.widget.RadioGroup
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDialog
-import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.app.ActivityOptionsCompat
-import androidx.core.app.DialogCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.PagingData
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
-import androidx.room.util.query
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.google.android.material.appbar.AppBarLayout
@@ -46,10 +34,8 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.loadingindicator.LoadingIndicator
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.search.SearchBar
 import com.google.android.material.search.SearchView
-import com.google.android.material.textfield.TextInputEditText
 import com.yalantis.ucrop.UCrop
 import com.youme.memoria.Album.deleteAlert
 import com.youme.memoria.Gallery.DateImageBlocks
@@ -59,14 +45,11 @@ import com.youme.memoria.ImageLoading.ImageUriItem
 import com.youme.memoria.PhotoRepository
 import com.youme.memoria.R
 import com.youme.memoria.imageViewer.imageViewerActivity
-import com.youme.memoria.roomCach.PhotoEntity
 import com.youme.memoria.search.searchHistory.SearchHistroyAdapter
 import com.youme.memoria.search.searchHistory.SearchHistroyViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -126,6 +109,7 @@ class searchActivity : AppCompatActivity() {
             searchViewModuel.setSearchImage(it.toUri())
         }
 
+
         setupRecyclerView()
         setupSearch()
 
@@ -134,6 +118,17 @@ class searchActivity : AppCompatActivity() {
         setupTopBar()
         setupSearchHistory()
         handleShareIntent(intent)
+        handleSearchUrlIntent(intent)
+    }
+    private fun handleSearchUrlIntent(intent: Intent) {
+        val query = intent.data?.getQueryParameter("q")
+        val searchBar = findViewById<SearchBar>(R.id.search_bar)
+        if (!query.isNullOrBlank()) {
+            searchViewModuel.setSearchQuery(query)
+            searchHistroyViewModuel.addToHistroy(query)
+            searchBar.setText(query)
+        }
+
     }
 
     private fun setupRecyclerView(){
