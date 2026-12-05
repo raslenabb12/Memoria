@@ -6,6 +6,7 @@ import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -13,6 +14,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
@@ -51,6 +54,7 @@ class SetupScreen : AppCompatActivity() {
         setupFolderSelection()
         setupMediaAccess()
         setupFinal()
+        setupPadding()
     }
 
     private fun setupFinal(){
@@ -145,6 +149,17 @@ class SetupScreen : AppCompatActivity() {
                     indexingViewModel.setPermission(true)
                 }
             }
+        }
+    }
+    private fun setupPadding(){
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.textView28)) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            val params = view.layoutParams as ViewGroup.MarginLayoutParams
+            params.topMargin = systemBars.top+32
+            view.layoutParams = params
+
+            insets
         }
     }
 

@@ -42,7 +42,7 @@ import java.util.Date
 import java.util.Locale
 
 class imageViewerActivity : AppCompatActivity(){
-
+    private var startPosition = 0
     private val removedUris = MutableStateFlow<Set<Uri>>(emptySet())
 
     private lateinit var Adatper : ImagePagerAdapter
@@ -53,7 +53,7 @@ class imageViewerActivity : AppCompatActivity(){
             toggleBarsVisibility()
         },{})
 
-
+        startPosition = intent.getIntExtra("pos", 0)
         setupViewPager()
         setupUi()
         setupPadding()
@@ -154,9 +154,8 @@ class imageViewerActivity : AppCompatActivity(){
 
 
 
-        val tappedPosition = intent.getIntExtra("pos",0)
         val isFromSearch = intent.getBooleanExtra("from_search",false)
-
+        val imageId = intent.getLongExtra("imageId", -1L)
 
 
 
@@ -165,8 +164,12 @@ class imageViewerActivity : AppCompatActivity(){
                 flowOf(PagingData.from(SearchResultCache.searchResults ?: emptyList()))
             } else {
                 val ids = queryAllImageIds(contentResolver)
+                if (imageId != -1L) {
+                    val idx = ids.indexOf(imageId)
+                    if (idx >= 0) startPosition = idx
+                }
                 val viewModel = GalleryViewModel(GalleryRepository(contentResolver))
-                viewModel.imageViewerFlow(tappedPosition, ids.size)
+                viewModel.imageViewerFlow(startPosition, ids.size)
             }
 
             source.cachedIn(lifecycleScope)
@@ -179,10 +182,10 @@ class imageViewerActivity : AppCompatActivity(){
         }
         var isPositionSet = false
         Adatper.addOnPagesUpdatedListener {
-            if (!isPositionSet && Adatper.itemCount > tappedPosition) {
+            if (!isPositionSet && Adatper.itemCount > startPosition) {
                 isPositionSet = true
                 viewpager2.post {
-                    viewpager2.setCurrentItem(tappedPosition, false)
+                    viewpager2.setCurrentItem(startPosition, false)
                 }
             }
             showDateAndTime(viewpager2)
