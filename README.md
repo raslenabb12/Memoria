@@ -110,7 +110,7 @@ flowchart TB
 - **Robust deletion handling** — photos you delete from your gallery are removed from the index. Photos that belong to an album are checked against the system media store first, so an album photo isn't dropped just because it's temporarily outside the current folder selection. Memoria shows a short message when it finds and cleans up missing photos.
 
 **General**
-- **Small install** — the app is around 100 MB, with all models bundled.
+- **Small install** — the app is around 130 MB, with all models bundled.
 - **Settings screen** — live indexing status, storage breakdown, and a link back to this repo.
 - **Open source** — Apache 2.0. Fork it, extend it, learn from it.
 
