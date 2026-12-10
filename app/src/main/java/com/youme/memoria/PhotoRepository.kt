@@ -109,7 +109,7 @@ class PhotoRepository(context: Context) {
             val allPhotos = indexedImages
 
             allPhotos.filter { it.embedding.isNotEmpty() }.map { photo->
-                val score  = memoriaEncoder.cosineSimilarity(embedding,photo.embedding.toFloatArray())
+                val score  = MemoriaEncoder.cosineSimilarity(embedding,photo.embedding.toFloatArray())
                 photo to score
             }.sortedByDescending { it.second }.filter { it.second>=confidence }
         }
@@ -157,7 +157,7 @@ class PhotoRepository(context: Context) {
             val partialResults: List<List<Pair<PhotoEntity, Float>>> = chunks.map { chunk ->
                 async {
                     chunk.map { photo ->
-                        photo to memoriaEncoder.cosineSimilarity(encodedText, photo.embedding.toFloatArray())
+                        photo to MemoriaEncoder.cosineSimilarity(encodedText, photo.embedding.toFloatArray())
                     }
                         .filter { it.second >= confidence }
                         .sortedByDescending { it.second }
@@ -206,7 +206,7 @@ class PhotoRepository(context: Context) {
             val allPhotos = indexedImages
 
             allPhotos.filter { it.embedding.isNotEmpty() }.map { photo->
-                val score  = memoriaEncoder.cosineSimilarity(encodedImage,photo.embedding.toFloatArray())
+                val score  = MemoriaEncoder.cosineSimilarity(encodedImage,photo.embedding.toFloatArray())
                 photo to score
             }.sortedByDescending { it.second }
         }

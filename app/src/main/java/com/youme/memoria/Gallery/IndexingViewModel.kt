@@ -215,6 +215,7 @@ class IndexingViewModel(
                 }
 
                 if (toDelete.isNotEmpty() && imglist.isNotEmpty()) {
+
                     Toast.makeText(appContext, "Found ${toDelete.size} missing image(s). Deleting them now.", Toast.LENGTH_SHORT).show()
                     viewModelScope.launch {
                         repo.pruneDeletedPhotos(toDelete)

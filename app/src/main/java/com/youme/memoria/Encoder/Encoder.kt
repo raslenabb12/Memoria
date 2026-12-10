@@ -30,6 +30,27 @@ class MemoriaEncoder(private val context: Context) {
         const val IMAGE_SIZE = 256
         const val EMBED_DIM = 512
         const val CONTEXT_LENGTH = 77
+
+        fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
+            var dotProduct = 0f
+            for (i in a.indices) {
+                dotProduct += a[i] * b[i]
+            }
+            return dotProduct
+        }
+        fun l2Normalize(v: FloatArray): FloatArray {
+            var sumSq = 0f
+            for (x in v) {
+                sumSq += x * x
+            }
+            val norm = sqrt(sumSq)
+            if (norm > 0f) {
+                for (i in v.indices) {
+                    v[i] = v[i] / norm
+                }
+            }
+            return v
+        }
     }
 
     fun initializeImageEncoder() {
@@ -130,27 +151,9 @@ class MemoriaEncoder(private val context: Context) {
 
 
     }
-    fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
-        var dotProduct = 0f
-        for (i in a.indices) {
-            dotProduct += a[i] * b[i]
-        }
-        return dotProduct
-    }
 
-    fun l2Normalize(v: FloatArray): FloatArray {
-        var sumSq = 0f
-        for (x in v) {
-            sumSq += x * x
-        }
-        val norm = sqrt(sumSq)
-        if (norm > 0f) {
-            for (i in v.indices) {
-                v[i] = v[i] / norm
-            }
-        }
-        return v
-    }
+
+
 
     private fun loadModel(fileName: String): MappedByteBuffer {
         return context.assets.openFd(fileName).use { fd ->

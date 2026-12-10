@@ -8,6 +8,7 @@ import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.youme.memoria.Album.AlbumViewer.AlbumViewerAdapter
 import com.youme.memoria.Album.data.AlbumRepo
+import com.youme.memoria.Encoder.MemoriaEncoder
 import com.youme.memoria.PhotoRepository
 import com.youme.memoria.Preset
 import com.youme.memoria.roomCach.AlbumPhotoEntity
@@ -19,10 +20,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.collections.map
 
@@ -38,12 +43,25 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
     val refrenceImages = MutableStateFlow<List<Uri>>(emptyList())
 
 
+    //val imageEmbeddings = MutableStateFlow<FloatArray>(FloatArray(0))
+
 
     val albumsFlow  = dao.getAlbumsWithPhotos()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    fun getAlbumsWithImageCheck(uri: String) = dao.getAlbumsWithPhotosWithImageCheck(uri)
 
-    fun getAlbumsWithImageCheck(uri : String)  = dao.getAlbumsWithPhotosWithImageCheck(uri)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // TODO:  to display albums with best one to add the image to, with ranking
+//    fun getAlbumsWithImageCheck(uri: String) = imageEmbeddings.flatMapLatest { emb ->
+//        val flow = dao.getAlbumsWithPhotosWithImageCheck(uri, imageEmbeddings = emb)
+//        if (emb.isEmpty()) flow.onStart {
+//            viewModelScope.launch {
+//                photoRepo.initializeImageModel()
+//                val encoded = photoRepo.encodeImage(application, uri.toUri())
+//                if (encoded.isNotEmpty()) imageEmbeddings.value = encoded
+//            }
+//        } else flow
+//    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun getAlbumPhotos(albumId : String) = dao.getAlbumsPhotos(albumId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -53,18 +71,13 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
     fun deleteAlbumPhotos(photos: List<String>, Adapter: AlbumViewerAdapter, photosList : List<AlbumPhotoEntity>){
         viewModelScope.launch {
 
-
-
             val newlist = photosList.filter { it.uri !in photos }
             val albumId = photosList.getOrNull(0)?.albumId
-
-            val images=  photoDao.getPhotosByUri(newlist.map { it.uri })
-
 
             dao.removeAlbumPhotos(photos,albumId?:"")
             albumId?.let {
                 if (newlist.isNotEmpty()){
-                    dao.updateCentroidEmbedding(albumId,albumRepo.computeCentroid(images.map { it.embedding.toFloatArray() }).toByteArray())
+                    refreshCentroid(albumId)
                 }else{
                     dao.updateCentroidEmbedding(albumId, ByteArray(0))
                 }
@@ -90,12 +103,40 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
         }
     }
 
+    private suspend fun forEachEmbedding(block: (String, FloatArray) -> Unit) {
+        var last = ""
+        while (true) {
+            val page = photoDao.getEmbeddingPage(last, 500)
+            if (page.isEmpty()) break
+            page.forEach { block(it.uri, it.embedding.toFloatArray()) }
+            last = page.last().uri
+        }
+    }
+
+    private fun updateByCentroid(centroid: FloatArray, albumId: String, threshold: Float) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val matches = mutableListOf<String>()
+            val sum = FloatArray(512)
+            val centroid = if (centroid.isEmpty()) FloatArray(512) else centroid
+            forEachEmbedding { uri, emb ->
+                if (emb.isEmpty()) return@forEachEmbedding
+                if (MemoriaEncoder.cosineSimilarity(centroid, emb) >= threshold ) {
+                    matches += uri
+                    for (i in sum.indices) sum[i] += emb[i]
+                }
+            }
+            if (matches.isEmpty()) return@launch
+            albumRepo.addPhotosToAlbum(matches.map { AlbumPhotoEntity(albumId, it) })
+            dao.updateCentroidEmbedding(albumId, MemoriaEncoder.l2Normalize(sum).toByteArray())
+        }
+
+    }
     suspend fun updatedB(){
         viewModelScope.launch(Dispatchers.IO) {
             dao.getAllAlbums().filter { it.autoUpdate }.forEach { album->
                     if (album.centroidEmbedding.isNotEmpty()){
                         viewModelScope.launch {
-                            updateEmbeddingsByCentroidEmbedding(album.centroidEmbedding,album.id)
+                            updateByCentroid(album.centroidEmbedding.toFloatArray(), album.id,0.80f)
                         }
                     }
                     else{
@@ -113,20 +154,24 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
             dao.updateCentroidEmbedding(albumId,albumRepo.computeCentroid(photosList.map { it.first.embedding.toFloatArray() }).toByteArray())
         }
     }
-    private fun refreshCentroid(albumId: String){
-        viewModelScope.launch {
-            val albumImage = dao.getAlbumsPhotos(albumId = albumId).first()
+    private suspend fun refreshCentroid(albumId: String) = withContext(Dispatchers.Default) {
+        val uris = dao.getAlbumsPhotos(albumId).first().map { it.uri }
+        val sum = FloatArray(MemoriaEncoder.EMBED_DIM)
+        var count = 0
 
-            val photos = photoDao.getPhotosByUri(albumImage.map { it.uri })
-            dao.updateCentroidEmbedding(albumId,albumRepo.computeCentroid(photos.map { it.embedding.toFloatArray() }).toByteArray())
+        uris.chunked(500).forEach { chunk ->
+            photoDao.getPhotosByUri(chunk).forEach { photo ->
+                val emb = photo.embedding.toFloatArray()
+                if (emb.size == sum.size) {
+                    for (i in sum.indices) sum[i] += emb[i]
+                    count++
+                }
+            }
         }
-    }
-    private fun updateEmbeddingsByCentroidEmbedding(embedding: ByteArray, albumId: String){
-        viewModelScope.launch {
-            val photosList = photoRepo.searchByEmbd(embedding.toFloatArray(),photoDao.getAll(),0.80f)
-            albumRepo.addPhotosToAlbum(photosList.map { AlbumPhotoEntity(albumId,it.first.uri) })
-            dao.updateCentroidEmbedding(albumId,albumRepo.computeCentroid(photosList.map { it.first.embedding.toFloatArray() }).toByteArray())
-        }
+
+        val centroid = if (count == 0) ByteArray(0)
+        else MemoriaEncoder.l2Normalize(sum).toByteArray()
+        dao.updateCentroidEmbedding(albumId, centroid)
     }
     fun deleteAlbum(albumIds: List<String>, Adapter: AlbumAdapter){
         viewModelScope.launch {
@@ -146,7 +191,7 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
                     viewModelScope.launch {
                         photoRepo.initializeImageModel()
                         val centroidEmbedding = albumRepo.computeCentroid(refrenceImages.value.map { photoRepo.encodeImage(application,it) })
-                        updateEmbeddingsByCentroidEmbedding(centroidEmbedding.toByteArray(),albumId)
+                        updateByCentroid(centroidEmbedding,albumId,0.80f)
                         refrenceImages.value=emptyList()
                     }
                 }

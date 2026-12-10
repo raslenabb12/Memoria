@@ -61,6 +61,14 @@ interface PhotoDao {
     ORDER BY camera ASC
 """)
     suspend fun getAvailableCameras(): List<String>
+
+
+    data class UriEmbedding(val uri: String, val embedding: ByteArray)
+
+    @Query("SELECT uri, embedding FROM photo WHERE uri > :lastUri ORDER BY uri LIMIT :limit")
+    suspend fun getEmbeddingPage(lastUri: String, limit: Int): List<UriEmbedding>
+
+
     @Query("""
     SELECT * FROM photo 
     WHERE (:startDate IS NULL OR dateTaken >= :startDate)
@@ -68,6 +76,7 @@ interface PhotoDao {
     AND (:foldersEmpty = 1 OR folderPath IN (:folders))
     AND (:camera IS NULL OR cameraModel = :camera)
 """)
+
 
     suspend fun getFiltered(
         startDate: Long?,
@@ -83,7 +92,8 @@ data class AlbumsList(
     val name : String,
     val images : List<Uri>,
     val size : Int = 0,
-    val containsImage : Boolean  = false
+    val containsImage : Boolean  = false,
+    val imageCos : Float = 0f,
 )
 
 data class FolderCount(

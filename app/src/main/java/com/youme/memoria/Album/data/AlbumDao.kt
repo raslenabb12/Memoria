@@ -8,9 +8,11 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.Transaction
+import com.youme.memoria.Encoder.MemoriaEncoder
 import com.youme.memoria.roomCach.AlbumEntity
 import com.youme.memoria.roomCach.AlbumPhotoEntity
 import com.youme.memoria.roomCach.AlbumsList
+import com.youme.memoria.roomCach.toFloatArray
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -70,6 +72,7 @@ interface AlbumDao{
     suspend fun updateCentroidEmbedding(albumId: String,embeddings: ByteArray)
 
 
+
     @Query("""
     SELECT albumId, uri, photoCount FROM (
         SELECT albumId, uri,
@@ -79,7 +82,6 @@ interface AlbumDao{
     ) WHERE rn <= :limit
 """)
     fun getLimitedPhotos(limit: Int): Flow<List<AlbumPhotoPreview>>
-
 
 
     data class AlbumPhotoPreview(

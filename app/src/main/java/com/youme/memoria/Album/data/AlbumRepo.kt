@@ -30,7 +30,7 @@ class AlbumRepo (context: Context) {
         val avg = FloatArray(MemoriaEncoder.EMBED_DIM)
         embeddings.forEach { emb -> emb.forEachIndexed { i, v -> avg[i] += v } }
         for (i in avg.indices) avg[i] /= embeddings.size
-        return memoriaEncoder.l2Normalize(avg)
+        return MemoriaEncoder.l2Normalize(avg)
     }
 
 }
