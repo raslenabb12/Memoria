@@ -1,13 +1,3 @@
-> [!WARNING]
-> **Not on Google Play.** This project is **not** published on the Google Play Store.
->
-> An app called **"Memoria - Search Your Photos"** by [Anas Ouh](https://play.google.com/store/apps/developer?id=Anas+Ouh) is listed on Google Play. **It is a separate app. I did not create it and I am not affiliated with it or its developer.**
->
-> The only official ways to get Memoria are:
-> - [GitHub Releases](https://github.com/raslenabb12/Memoria/releases)
-> - [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/raslenabb12/Memoria), pointed at this repo
->
-> If you installed a similarly named app from the Play Store, it is not this project, and I can't support it or vouch for how it handles your data.
 <div align="center">
   <a href="https://github.com/raslenabb12/Memoria">
     <img src="https://github.com/raslenabb12/Memoria/blob/master/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp" alt="Memoria" width="200">
@@ -41,9 +31,20 @@
 
 </div>
 
+
 ---
 
 ## What is Memoria?
+> [!WARNING]
+> **Not on Google Play.** This project is **not** published on the Google Play Store.
+>
+> An app called **"Memoria - Search Your Photos"** by [Anas Ouh](https://play.google.com/store/apps/developer?id=Anas+Ouh) is listed on Google Play. **It is a separate app. I did not create it and I am not affiliated with it or its developer.**
+>
+> The only official ways to get Memoria are:
+> - [GitHub Releases](https://github.com/raslenabb12/Memoria/releases)
+> - [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/raslenabb12/Memoria), pointed at this repo
+>
+> If you installed a similarly named app from the Play Store, it is not this project, and I can't support it or vouch for how it handles your data.
 
 Memoria is an open-source Android app that lets you search your photo gallery using natural language — type *"dog at the beach"*, *"birthday cake"*, or *"snowy mountains"* and it finds the right photos instantly.
 
