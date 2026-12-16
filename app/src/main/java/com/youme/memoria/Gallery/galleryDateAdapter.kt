@@ -29,7 +29,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class GalleryDateAdapter(private val onClick : (Uri)-> Unit) :
+class GalleryDateAdapter(private val enableSelection : Boolean =false,private val onClick : (Uri)-> Unit,
+                         private var onItemSelected : (selected: MutableSet<String>) -> Unit) :
     PagingDataAdapter<DateImageBlocks, GalleryDateAdapter.MyViewHolder>(DIFF_CALLBACK) {
 
 
@@ -37,34 +38,41 @@ class GalleryDateAdapter(private val onClick : (Uri)-> Unit) :
     class MyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val recyclerView: RecyclerView = itemView.findViewById<RecyclerView>(R.id.rec)
         val date: TextView = itemView.findViewById<TextView>(R.id.textView17)
+        var gridAdapter: AlbumViewerAdapter? = null
     }
+    val selectedUris  = mutableSetOf<String>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MyViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.data_image_items, parent, false)
+        val holder = MyViewHolder(LayoutInflater.from(parent.context)
+            .inflate(R.layout.data_image_items, parent, false))
 
-        return MyViewHolder(view)
+        holder.gridAdapter = AlbumViewerAdapter(emptyList(), { selected, photos ->
+            val blockUris = photos.mapTo(HashSet()) { it.uri }
+            selectedUris.removeAll(blockUris)
+            selectedUris.addAll(selected)
+            onItemSelected(selectedUris)
+
+        }, {pos->
+            val block = getItem(holder.bindingAdapterPosition)
+            block?.let { onClick(it.images[pos].uri) }
+        },enableSelection , isGroupSelection = {selectedUris.isNotEmpty()})
+
+        holder.recyclerView.apply {
+            this.layoutManager = GridLayoutManager(holder.itemView.context,3)
+            adapter = holder.gridAdapter
+            setRecycledViewPool(viewPool)
+            setHasFixedSize(true)
+        }
+        return holder
     }
 
     override fun onBindViewHolder(holder: MyViewHolder, position: Int) {
         val dateBlock = getItem(position) ?: return
 
 
-        val gridAdapter = AlbumViewerAdapter(emptyList(), { _, _ -> }, {
-            onClick(dateBlock.images[it].uri)
-        },false)
-
         holder.date.text = dateBlock.dataTaken
 
-
-        holder.recyclerView.apply {
-            this.layoutManager = GridLayoutManager(holder.itemView.context,3)
-            adapter = gridAdapter
-            setRecycledViewPool(viewPool)
-            setHasFixedSize(true)
-        }
-
-        gridAdapter.submitData(
+        holder.gridAdapter?.submitData(
             dateBlock.images.map {
                 AlbumPhotoEntity("", it.uri.toString())
             }

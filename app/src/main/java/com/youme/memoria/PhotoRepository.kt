@@ -8,11 +8,14 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.provider.MediaStore
 import com.youme.memoria.Encoder.MemoriaEncoder
+import com.youme.memoria.Utlis.ImageUtil
 import com.youme.memoria.roomCach.FolderCount
+import com.youme.memoria.roomCach.PhotoDao
 import com.youme.memoria.roomCach.PhotoEntity
 import com.youme.memoria.roomCach.PhotosDatabase
 import com.youme.memoria.roomCach.toByteArray
 import com.youme.memoria.roomCach.toFloatArray
+import com.youme.memoria.settings.Duplicates.Lsh
 import com.youme.memoria.settings.FoldersManager.FolderPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -318,4 +321,49 @@ class PhotoRepository(context: Context) {
             }
         }
     }
+    fun ByteArray.toFloats(): FloatArray {
+        val f = FloatArray(size / 4)
+        java.nio.ByteBuffer.wrap(this).order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer().get(f)
+        return f
+    }
+
+    fun dot(a: FloatArray, b: FloatArray): Float {
+        var s = 0f
+        for (i in a.indices) s += a[i] * b[i]
+        return s
+    }
+
+
+
+    suspend fun findDuplicates(dao: PhotoDao, threshold: Float = 0.91f): List<List<PhotoEntity>> =
+        withContext(Dispatchers.Default) {
+            val photos = dao.getAll().filter { it.embedding.isNotEmpty() }
+            val embs = photos.map { it.embedding.toFloats() }
+            val lsh = Lsh()
+
+            val buckets = Array(lsh.tableCount) { HashMap<Int, MutableList<Int>>() }
+            for (i in photos.indices) {
+                val keys = lsh.keys(embs[i])
+                for (t in keys.indices) buckets[t].getOrPut(keys[t]) { mutableListOf() }.add(i)
+            }
+
+            val seen = HashSet<Long>()
+            val matched = sortedSetOf<Int>()
+            for (table in buckets) for (list in table.values) {
+                if (list.size !in 2..500) continue
+                for ((a, element) in list.withIndex()) for (b in a + 1 until list.size) {
+                    val i = element; val j = list[b]
+                    if (!seen.add(i.toLong() * photos.size + j)) continue
+                    if (dot(embs[i], embs[j]) >= threshold) { matched += i; matched += j }
+                }
+            }
+
+            val ordered = matched.sortedBy { photos[it].dateTaken ?: 0L }
+            val groups = mutableListOf<MutableList<Int>>()
+            for (i in ordered) {
+                val g = groups.indexOfFirst { dot(embs[it[0]], embs[i]) >= threshold }
+                if (g >= 0) groups[g].add(i) else groups.add(mutableListOf(i))
+            }
+            groups.filter { it.size > 1 }.map { g -> g.map { photos[it] } }
+        }
 }

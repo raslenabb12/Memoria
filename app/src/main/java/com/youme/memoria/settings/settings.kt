@@ -36,6 +36,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.switchmaterial.SwitchMaterial
+import com.youme.memoria.settings.Duplicates.DuplicatesViewer
 import com.youme.memoria.settings.FoldersManager.FoldersManager
 
 class SettingsFragment : Fragment(R.layout.settings_layout) {
@@ -123,6 +124,10 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
 
                 }
             }
+        }
+
+        requireView().findViewById<View>(R.id.find_duplicates).setOnClickListener {
+            DuplicatesViewer().show(parentFragmentManager,"")
         }
 
 

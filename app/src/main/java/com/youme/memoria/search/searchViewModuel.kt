@@ -34,7 +34,7 @@ sealed class SearchState {
 }
 class SearchViewModuel(application: Application): AndroidViewModel(application) {
     private val repo = PhotoRepository(application)
-    private val searchQuery = MutableStateFlow("")
+    val searchQuery = MutableStateFlow("")
     val searchImage = MutableStateFlow<Uri?>(null)
 
     val searchLayout = MutableStateFlow<SearchLayout>(SearchLayout.STAGGERED)

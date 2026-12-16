@@ -18,6 +18,7 @@ class AlbumViewerAdapter(
     private var onItemSelected : (selected: MutableList<String>,photos:List<AlbumPhotoEntity>) -> Unit,
     private var onItemClick : (position: Int) -> Unit,
     private var enableSelection : Boolean = true,
+    private var isGroupSelection :()-> Boolean
 ) : RecyclerView.Adapter<AlbumViewerAdapter.MyViewHolder>() {
 
     val selected =mutableListOf<String>()
@@ -53,7 +54,7 @@ class AlbumViewerAdapter(
 
 
         holder.itemView.setOnLongClickListener {
-            if (selected.isEmpty() && enableSelection){
+            if ((selected.isEmpty() && enableSelection)){
                 selected.add(photo.uri)
                 onItemSelected(selected,items)
                 notifyItemChanged(position)
@@ -61,7 +62,7 @@ class AlbumViewerAdapter(
             true
         }
         holder.itemView.setOnClickListener {
-            if (selected.isNotEmpty() ){
+            if (selected.isNotEmpty() || isGroupSelection()){
                 if (selected.contains(photo.uri)) selected.remove(photo.uri) else  selected.add(photo.uri)
                 onItemSelected(selected,items)
                 notifyItemChanged(position)

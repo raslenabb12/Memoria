@@ -1,13 +1,21 @@
 package com.youme.memoria.imageViewer
 
+import android.Manifest
+import android.app.Activity
 import android.content.ContentResolver
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -23,8 +31,9 @@ import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.youme.memoria.Gallery.GalleryRepository
 import com.youme.memoria.Gallery.GalleryViewModel
 import com.youme.memoria.ImageLoading.ImageUriItem
-import com.youme.memoria.ImageUtil
+import com.youme.memoria.Utlis.ImageUtil
 import com.youme.memoria.R
+import com.youme.memoria.Utlis.MediaDeleter
 import com.youme.memoria.imageViewer.Album.AddToAlbumBottomSheet
 import com.youme.memoria.search.SearchResultCache
 import com.youme.memoria.search.searchActivity
@@ -43,7 +52,9 @@ import java.util.Locale
 
 class imageViewerActivity : AppCompatActivity(){
     private var startPosition = 0
+    private var imageToDelete  : Uri?= null
     private val removedUris = MutableStateFlow<Set<Uri>>(emptySet())
+    private val mediaDeleter = MediaDeleter(this, contextProvider = {this}) { uris -> removedUris.update { it+uris[0] } }
 
     private lateinit var Adatper : ImagePagerAdapter
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -206,6 +217,12 @@ class imageViewerActivity : AppCompatActivity(){
                 R.id.share_image->{
                     imageUri?.let { shareImage(it) }
                 }
+                R.id.delete_image->{
+                    imageUri?.let {uri->
+                        imageToDelete=uri
+                        mediaDeleter.requestDelete(uri,deleteLauncher)
+                    }
+                }
                 R.id.open_image->{
                     imageUri?.let {
                         val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -265,6 +282,23 @@ class imageViewerActivity : AppCompatActivity(){
             if (!ImageUtil.uriExists(this@imageViewerActivity,uri)) removedUris.update { it + uri }
         }
 
+    }
+    val deleteLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val uri = imageToDelete
+        if (result.resultCode == Activity.RESULT_OK && uri != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                onImageDeleted(uri,"image moved to trash")
+            }
+        }
+        imageToDelete = null
+    }
+
+
+    private fun onImageDeleted(uri: Uri,message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        removedUris.update { it + uri }
     }
 
 

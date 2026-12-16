@@ -17,10 +17,12 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.get
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingData
@@ -31,6 +33,9 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.badge.BadgeDrawable
+import com.google.android.material.badge.BadgeUtils
+import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.loadingindicator.LoadingIndicator
@@ -44,6 +49,7 @@ import com.youme.memoria.ImageLoading.ImagePagingAdapter
 import com.youme.memoria.ImageLoading.ImageUriItem
 import com.youme.memoria.PhotoRepository
 import com.youme.memoria.R
+import com.youme.memoria.SearchFilters
 import com.youme.memoria.imageViewer.imageViewerActivity
 import com.youme.memoria.search.searchHistory.SearchHistroyAdapter
 import com.youme.memoria.search.searchHistory.SearchHistroyViewModel
@@ -82,15 +88,14 @@ class searchActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.search_layout)
         setupPadding()
-        adapterDateBlocks = GalleryDateAdapter(){ uri->
+        adapterDateBlocks = GalleryDateAdapter(onClick = {uri->
             val intent = Intent(this@searchActivity, imageViewerActivity::class.java)
 
             intent.putExtra("pos", SearchResultCache.searchResults?.indexOfFirst { it.uri == uri })
             intent.putExtra("from_search",true)
 
-            startActivity(intent)
+            startActivity(intent)}, onItemSelected = {})
 
-        }
         adapterStaggeredGrid = ImagePagingAdapter(){_,pos->
             val intent = Intent(this@searchActivity, imageViewerActivity::class.java)
 
@@ -125,8 +130,6 @@ class searchActivity : AppCompatActivity() {
         val searchBar = findViewById<SearchBar>(R.id.search_bar)
         if (!query.isNullOrBlank()) {
             searchViewModuel.setSearchQuery(query)
-            searchHistroyViewModuel.addToHistroy(query)
-            searchBar.setText(query)
         }
 
     }
@@ -173,8 +176,11 @@ class searchActivity : AppCompatActivity() {
 
     private fun setupFilterObserver(){
         val filtersTagsContiner = findViewById<ChipGroup>(R.id.chipGroup2)
+
         lifecycleScope.launch {
             searchViewModuel.searchfilters.collectLatest {searchFilters ->
+
+
                 filtersTagsContiner.removeAllViews()
                 searchFilters.folders.forEach { folder->
                     val chip = Chip(this@searchActivity).apply {
@@ -368,6 +374,15 @@ class searchActivity : AppCompatActivity() {
             }
         }
 
+        lifecycleScope.launch {
+            searchViewModuel.searchQuery.collectLatest { query->
+                searchHistroyViewModuel.addToHistroy(query)
+                searchBar.setText(query)
+                searchView.hide()
+
+            }
+        }
+
 
         searchView.getEditText().setOnEditorActionListener { v, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -376,11 +391,7 @@ class searchActivity : AppCompatActivity() {
                     adapterDateBlocks.submitData(PagingData.from(emptyList()))
                     adapterStaggeredGrid.submitData(PagingData.from(emptyList()))
                 }
-
                 searchViewModuel.setSearchQuery(query)
-                searchHistroyViewModuel.addToHistroy(query)
-                searchBar.setText(query)
-                searchView.hide()
                 true
             } else false
         }

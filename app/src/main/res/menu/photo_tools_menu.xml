@@ -8,6 +8,10 @@
         android:title="Share"
         app:showAsAction="always" />
     <item
+        android:id="@+id/delete_image"
+        android:icon="@drawable/baseline_delete_24"
+        android:title="Delete" />
+    <item
         android:id="@+id/open_image"
         android:icon="@drawable/baseline_open_in_new_24"
         android:title="Open" />

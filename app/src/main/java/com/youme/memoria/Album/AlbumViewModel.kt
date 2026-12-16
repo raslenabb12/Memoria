@@ -106,7 +106,7 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
     private suspend fun forEachEmbedding(block: (String, FloatArray) -> Unit) {
         var last = ""
         while (true) {
-            val page = photoDao.getEmbeddingPage(last, 500)
+            val page = photoDao.getEmbeddingPage(last, 200)
             if (page.isEmpty()) break
             page.forEach { block(it.uri, it.embedding.toFloatArray()) }
             last = page.last().uri

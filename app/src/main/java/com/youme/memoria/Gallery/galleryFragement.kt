@@ -76,16 +76,15 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
         viewModel = GalleryViewModel(GalleryRepository(requireContext().contentResolver))
 
 
-        Adapter = GalleryDateAdapter(){uri->
+        Adapter = GalleryDateAdapter(onClick = { uri ->
             viewLifecycleOwner.lifecycleScope.launch {
-                val pos = repo.getImagePosition(requireContext().contentResolver,uri)
+                val pos = repo.getImagePosition(requireContext().contentResolver, uri)
                 val intent = Intent(requireContext(), imageViewerActivity::class.java)
-                intent.putExtra("pos",pos)
+                intent.putExtra("pos", pos)
                 intent.putExtra("imageId", ContentUris.parseId(uri))
                 startActivity(intent,)
             }
-
-        }
+        }, onItemSelected = {})
 
 
         val recyclerView = view.findViewById<RecyclerView>(R.id.rec)
@@ -290,6 +289,11 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
             true
 
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Adapter.refresh()
     }
 
 

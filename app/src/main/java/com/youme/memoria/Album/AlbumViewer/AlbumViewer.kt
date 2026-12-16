@@ -71,7 +71,7 @@ class AlbumPhotoViewer(private val albumId:String,private val title:String) : Bo
             startActivity(intent)
 
         },
-            onItemSelected = {selected,photos -> setupSelectedUi(selected,photos)})
+            onItemSelected = {selected,photos -> setupSelectedUi(selected,photos)}, isGroupSelection = {false})
         val toolbar = view.findViewById<MaterialToolbar>(R.id.materialToolbar2)
         toolbar.apply {
             title= this@AlbumPhotoViewer.title

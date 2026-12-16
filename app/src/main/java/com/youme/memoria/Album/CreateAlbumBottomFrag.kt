@@ -130,7 +130,7 @@ class CreateAlbumBottomFrag : BottomSheetDialogFragment(R.layout.create_album_bo
 
         imageAdapter = AlbumViewerAdapter(emptyList(),{selected,_->
             selectedRefrenecUi(selected)
-        },{})
+        },{}, isGroupSelection = {false})
         recyclerView.apply {
             layoutManager = GridLayoutManager(requireContext(), 4)
             adapter = imageAdapter

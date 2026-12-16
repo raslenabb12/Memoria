@@ -152,7 +152,7 @@ class SetupScreen : AppCompatActivity() {
         }
     }
     private fun setupPadding(){
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.textView28)) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.cardView2)) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
             val params = view.layoutParams as ViewGroup.MarginLayoutParams
