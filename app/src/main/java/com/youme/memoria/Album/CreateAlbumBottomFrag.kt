@@ -2,6 +2,7 @@ package com.youme.memoria.Album
 
 import android.content.Context
 import android.media.Image
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -38,7 +39,7 @@ import kotlinx.coroutines.launch
 import kotlin.getValue
 
 
-class CreateAlbumBottomFrag : BottomSheetDialogFragment(R.layout.create_album_bottomfrag) {
+class CreateAlbumBottomFrag(val images : List<Uri> = emptyList()) : BottomSheetDialogFragment(R.layout.create_album_bottomfrag) {
     override fun getTheme(): Int = R.style.Theme_Memoria_BottomSheet
 
 
@@ -60,12 +61,17 @@ class CreateAlbumBottomFrag : BottomSheetDialogFragment(R.layout.create_album_bo
         setupAutoUpdate()
         setupAddImageRefrence()
         setupConfPreset()
+        setupCreateWithImages()
 
         val submitButton =requireView().findViewById<MaterialButton>(R.id.button9)
         val cancelButton = requireView().findViewById<MaterialButton>(R.id.button10)
         submitButton.setOnClickListener {
             if(title.isNotEmpty()){
-               viewModuel.createAlbum(title,startMode,autoUpdate,confPreset)
+              if (images.isEmpty()) viewModuel.createAlbum(title,startMode,autoUpdate,confPreset)
+                else {
+                    viewModuel.createAlbumAndAddImages(title,autoUpdate)
+                }
+
                 dismiss()
             }
 
@@ -76,6 +82,13 @@ class CreateAlbumBottomFrag : BottomSheetDialogFragment(R.layout.create_album_bo
 
 
 
+    }
+    private fun setupCreateWithImages(){
+        requireView().findViewById<View>(R.id.cardView).isVisible = images.isEmpty()
+        requireView().findViewById<View>(R.id.button21).isVisible = images.isEmpty()
+        requireView().findViewById<View>(R.id.presetGroup).isVisible = images.isEmpty()
+        requireView().findViewById<View>(R.id.addImageContainer).isVisible = !images.isEmpty()
+        viewModuel.refrenceImages.value = images
     }
     private fun setupTitle(){
         val editText = requireView().findViewById<TextInputEditText>(R.id.title_textedit)

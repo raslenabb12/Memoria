@@ -34,6 +34,17 @@
                 app:navigationIcon="@drawable/baseline_search_24"></com.google.android.material.search.SearchBar>
         </com.google.android.material.appbar.MaterialToolbar>
 
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/selectionToolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="?attr/actionBarSize"
+            android:theme="?attr/actionBarTheme"
+            android:visibility="gone"
+            app:navigationIcon="@drawable/baseline_close_24"
+            app:title="0 Selected"
+            app:titleTextColor="@android:color/white" />
+
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -157,5 +168,23 @@
         </LinearLayout>
 
     </com.google.android.material.search.SearchView>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/selectionBottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@color/neutral_10"
+        android:minHeight="60dp"
+        android:visibility="gone"
+        app:elevation="0dp"
+        app:itemActiveIndicatorStyle="@null"
+        app:itemPaddingBottom="8dp"
+        app:itemPaddingTop="8dp"
+        app:itemTextAppearanceActive="@style/customText"
+        app:itemTextAppearanceActiveBoldEnabled="false"
+        app:itemTextAppearanceInactive="@style/customText"
+        app:itemTextColor="@android:color/white"
+        app:menu="@menu/seach_selection_tools_menu" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

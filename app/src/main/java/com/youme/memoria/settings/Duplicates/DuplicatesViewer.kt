@@ -46,7 +46,7 @@ class DuplicatesViewer : BottomSheetDialogFragment(R.layout.album_viewer_layout)
     private val removedUris = MutableStateFlow<Set<Uri>>(emptySet())
     private var toDeleteImages = listOf<Uri>()
     private val mediaDeleter=
-        MediaDeleter(this, contextProvider = {requireContext()}) {uris-> removedUris.update { it+uris }}
+        MediaDeleter(this, contextProvider = {requireContext()}) {uris-> onImagesRemoved(uris)}
 
     private val viewModuel: DuplicatesViewModel by viewModels()
     private lateinit var Adapter : GalleryDateAdapter
@@ -57,7 +57,7 @@ class DuplicatesViewer : BottomSheetDialogFragment(R.layout.album_viewer_layout)
         if (result.resultCode == Activity.RESULT_OK ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 Toast.makeText(this.requireContext(),"images moved to trash", Toast.LENGTH_LONG).show()
-                removedUris.update { it+toDeleteImages }
+                onImagesRemoved(toDeleteImages)
                 toDeleteImages = emptyList()
             }else toDeleteImages=emptyList()
         }
@@ -78,6 +78,11 @@ class DuplicatesViewer : BottomSheetDialogFragment(R.layout.album_viewer_layout)
             behavior.skipCollapsed = true
         }
     }
+    private fun onImagesRemoved(images : List<Uri>){
+        removedUris.update { it+images }
+        Adapter.clearSelection()
+    }
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

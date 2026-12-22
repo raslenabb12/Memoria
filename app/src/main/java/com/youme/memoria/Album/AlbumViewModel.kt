@@ -198,6 +198,13 @@ class AlbumViewModel(application: Application): AndroidViewModel(application){
             }
         }
     }
+    fun createAlbumAndAddImages(title: String, autoUpdate: Boolean){
+        viewModelScope.launch {
+            val albumId = UUID.randomUUID().toString()
+            albumRepo.addAlbum(albumId,title,autoUpdate)
+            albumRepo.addPhotosToAlbum(refrenceImages.value.map { AlbumPhotoEntity(albumId,it.toString()) })
+        }
+    }
     override fun onCleared() {
         viewModelScope.launch(NonCancellable) {
             photoRepo.unloadModel()

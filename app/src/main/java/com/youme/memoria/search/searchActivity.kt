@@ -1,8 +1,10 @@
 package com.youme.memoria.search
 
+import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -17,12 +19,10 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.get
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingData
@@ -33,15 +33,14 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.badge.BadgeDrawable
-import com.google.android.material.badge.BadgeUtils
-import com.google.android.material.badge.ExperimentalBadgeUtils
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.loadingindicator.LoadingIndicator
 import com.google.android.material.search.SearchBar
 import com.google.android.material.search.SearchView
 import com.yalantis.ucrop.UCrop
+import com.youme.memoria.Album.CreateAlbumBottomFrag
 import com.youme.memoria.Album.deleteAlert
 import com.youme.memoria.Gallery.DateImageBlocks
 import com.youme.memoria.Gallery.GalleryDateAdapter
@@ -49,12 +48,16 @@ import com.youme.memoria.ImageLoading.ImagePagingAdapter
 import com.youme.memoria.ImageLoading.ImageUriItem
 import com.youme.memoria.PhotoRepository
 import com.youme.memoria.R
-import com.youme.memoria.SearchFilters
+import com.youme.memoria.Utlis.MediaDeleter
 import com.youme.memoria.imageViewer.imageViewerActivity
 import com.youme.memoria.search.searchHistory.SearchHistroyAdapter
 import com.youme.memoria.search.searchHistory.SearchHistroyViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
@@ -67,6 +70,13 @@ class searchActivity : AppCompatActivity() {
     private val searchViewModuel : SearchViewModuel by viewModels()
     private val searchHistroyViewModuel : SearchHistroyViewModel by viewModels()
     private lateinit var historyAdapter: SearchHistroyAdapter
+
+    private val removedUris = MutableStateFlow<Set<Uri>>(emptySet())
+    private var toDeleteImages = listOf<Uri>()
+
+
+    private val mediaDeleter = MediaDeleter(this, contextProvider = {this}) { uris -> onImagesRemoved(uris) }
+
 
     private val cropLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -83,20 +93,40 @@ class searchActivity : AppCompatActivity() {
                 }
             }
         }
+
+    val deleteLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Toast.makeText(this,"images moved to trash", Toast.LENGTH_LONG).show()
+
+                onImagesRemoved(toDeleteImages)
+                toDeleteImages = emptyList()
+            }else toDeleteImages=emptyList()
+        }
+    }
+
+    private fun onImagesRemoved(images : List<Uri>){
+        removedUris.update { it+images }
+        adapterStaggeredGrid.clearSelection()
+        adapterDateBlocks.clearSelection()
+    }
     private lateinit var repo: PhotoRepository
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.search_layout)
         setupPadding()
-        adapterDateBlocks = GalleryDateAdapter(onClick = {uri->
+        adapterDateBlocks = GalleryDateAdapter(true,onClick = {uri->
             val intent = Intent(this@searchActivity, imageViewerActivity::class.java)
 
             intent.putExtra("pos", SearchResultCache.searchResults?.indexOfFirst { it.uri == uri })
             intent.putExtra("from_search",true)
 
-            startActivity(intent)}, onItemSelected = {})
+            startActivity(intent)}, onItemSelected = {selected->setupOnSelection(selected.map { it.toUri() }.toList())})
 
-        adapterStaggeredGrid = ImagePagingAdapter(){_,pos->
+        adapterStaggeredGrid = ImagePagingAdapter(onImageClick = {
+                _,pos->
             val intent = Intent(this@searchActivity, imageViewerActivity::class.java)
 
             intent.putExtra("pos", pos)
@@ -104,7 +134,7 @@ class searchActivity : AppCompatActivity() {
 
             startActivity(intent)
 
-        }
+        }, onSelection = {setupOnSelection(it.toList())})
 
 
         repo = PhotoRepository(this@searchActivity)
@@ -124,12 +154,68 @@ class searchActivity : AppCompatActivity() {
         setupSearchHistory()
         handleShareIntent(intent)
         handleSearchUrlIntent(intent)
+        setupSelectionTools()
+
     }
     private fun handleSearchUrlIntent(intent: Intent) {
         val query = intent.data?.getQueryParameter("q")
-        val searchBar = findViewById<SearchBar>(R.id.search_bar)
         if (!query.isNullOrBlank()) {
             searchViewModuel.setSearchQuery(query)
+        }
+    }
+    private fun setupSelectionTools(){
+        val selectionToolbar = findViewById<MaterialToolbar>(R.id.selectionToolbar)
+        selectionToolbar.setNavigationOnClickListener {
+            adapterStaggeredGrid.clearSelection()
+            adapterDateBlocks.clearSelection()
+        }
+
+
+    }
+    private fun setupOnSelection(selected : List<Uri>){
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        val selectionToolbar = findViewById<MaterialToolbar>(R.id.selectionToolbar)
+        val selectionBottomBar = findViewById<BottomNavigationView>(R.id.selectionBottomBar)
+        selectionBottomBar.isVisible =!selected.isEmpty()
+        toolbar.isVisible = selected.isEmpty()
+        selectionToolbar.isVisible = !selected.isEmpty()
+        selectionToolbar.apply {
+            title = "${selected.size} Selected"
+        }
+        selectionBottomBar.setOnItemSelectedListener { item->
+            when(item.itemId){
+                R.id.create_album_with_images->{
+                    CreateAlbumBottomFrag(selected).show(supportFragmentManager,"")
+                }
+                R.id.share_image->{
+                    shareImages(selected)
+                }
+                R.id.delete_image->{
+                    toDeleteImages = selected
+                    mediaDeleter.requestDelete(selected,deleteLauncher)
+                }
+            }
+            false
+        }
+
+    }
+    fun shareImages(images: List<Uri>) {
+        if (images.size>1){
+            val shareIntent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                type = "image/*"
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, images as ArrayList<Uri>)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+
+            startActivity(Intent.createChooser(shareIntent, "Share images"))
+        }else{
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/*"
+                putExtra(Intent.EXTRA_STREAM, images[0])
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+
+            startActivity(Intent.createChooser(shareIntent, "Share image"))
         }
 
     }
@@ -298,6 +384,66 @@ class searchActivity : AppCompatActivity() {
             true
         }
     }
+    private fun showResults(state: SearchState.Success, removed: Set<Uri>, layout: SearchLayout){
+        val progressbar = findViewById<LoadingIndicator>(R.id.loading)
+        val recyclerView = findViewById<RecyclerView>(R.id.rec)
+
+
+        progressbar.isVisible = false
+        findViewById<View>(R.id.emptyState).isVisible= state.results.isEmpty()
+
+        lifecycleScope.launch {
+            val images = state.results.filter { it.first.uri.toUri() !in removed }
+            val fmt = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
+            val dateBlocks = images.groupBy { (it.second * 100).toInt() }.map { t1 ->
+                Pair(t1.key, t1.value.map { item -> item.first }
+                    .groupBy { item -> fmt.format(Date(item.dateTaken ?: 0)) }.map {
+                        DateImageBlocks(
+                            it.key,
+                            it.value.map { t2 ->
+                                ImageUriItem(
+                                    uri = t2.uri.toUri(),
+                                    height = t2.height,
+                                    width = t2.width,
+                                    id = t2.uri.hashCode().toLong()
+                                )
+                            }.toMutableList()
+                        )
+                    })
+            }
+                .flatMap { it.second }
+
+
+            val mappedList = images.map { it.first }.map {
+                ImageUriItem(
+                    uri = it.uri.toUri(),
+                    height = it.height,
+                    width = it.width,
+                    id = it.uri.hashCode().toLong()
+                )
+            }
+
+            SearchResultCache.searchResults = dateBlocks.flatMap { it.images }
+            try {
+                (recyclerView.layoutManager as StaggeredGridLayoutManager).invalidateSpanAssignments()
+            } catch (e: Exception) {
+                ""
+            }
+            adapterStaggeredGrid.submitData(lifecycle, PagingData.from(mappedList))
+            adapterDateBlocks.submitData(lifecycle, PagingData.from(dateBlocks))
+
+
+            when (layout) {
+                SearchLayout.STAGGERED -> {
+                    SearchResultCache.searchResults = mappedList
+                }
+
+                SearchLayout.DATEBLOCKS -> {
+                    SearchResultCache.searchResults = dateBlocks.flatMap { it.images }
+                }
+            }
+        }
+    }
 
     private fun setupSearch(){
         val recyclerView = findViewById<RecyclerView>(R.id.rec)
@@ -306,60 +452,30 @@ class searchActivity : AppCompatActivity() {
         val progressbar = findViewById<LoadingIndicator>(R.id.loading)
 
         searchView.setupWithSearchBar(searchBar)
+        try {
+            searchView.setStatusBarSpacerEnabled(false)
+        } catch (e: Exception) {
+            Log.d("api","${e.message}")
+        }
 
 
         lifecycleScope.launch {
             progressbar.isVisible=false
-                searchViewModuel.results.collectLatest { state ->
+            combine(
+                searchViewModuel.results,
+                removedUris,
+                searchViewModuel.searchLayout
+            ) { state, removed, layout -> Triple(state, removed, layout) }
+                .collectLatest { (state, removed, layout) ->
                     progressbar.isVisible = state is SearchState.Loading
                     when (state) {
-                        is SearchState.Loading -> {}
-                        is SearchState.Success -> {
-                            progressbar.isVisible = false
-
-
-                            findViewById<View>(R.id.emptyState).isVisible= state.results.isEmpty()
-
-
-
-                            val fmt = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
-                            val dateBlocks =state.results.groupBy { (it.second*100).toInt() }.map { Pair(it.key,it.value.map {item-> item.first }
-                                .groupBy {item-> fmt.format(Date(item.dateTaken?:0)) }.map { DateImageBlocks(it.key,it.value.map {  ImageUriItem(uri = it.uri.toUri(), height = it.height, width = it.width, id = it.uri.hashCode().toLong()) }.toMutableList()) }) }
-                                .flatMap {it.second}
-
-
-
-                            val mappedList = state.results.map { it.first }.map {
-                                ImageUriItem(uri = it.uri.toUri(), height = it.height, width = it.width, id = it.uri.hashCode().toLong())
-                            }
-
-                            SearchResultCache.searchResults = dateBlocks.flatMap { it.images }
-                            try {
-                                (recyclerView.layoutManager as StaggeredGridLayoutManager).invalidateSpanAssignments()
-                            } catch (e: Exception) {
-                                ""
-                            }
-                            adapterStaggeredGrid.submitData(lifecycle,PagingData.from(mappedList))
-                            adapterDateBlocks.submitData(lifecycle,PagingData.from(dateBlocks))
-
-
-                            lifecycleScope.launch {
-                                searchViewModuel.searchLayout.collectLatest { layout ->
-                                    when(layout){
-                                        SearchLayout.STAGGERED->{ SearchResultCache.searchResults = mappedList }
-                                        SearchLayout.DATEBLOCKS->{ SearchResultCache.searchResults = dateBlocks.flatMap { it.images } }
-                                    }
-                                }
-                            }
-
-
-
-                        }
+                        is SearchState.Success -> showResults(state, removed, layout)
                         is SearchState.Error -> {
                             progressbar.isVisible = false
                             Log.d("searcherror", "setupSearch: ${state.message}")
                             Toast.makeText(this@searchActivity, "Search failed. Please try again.", Toast.LENGTH_SHORT).show()
                         }
+                        else -> {}
                     }
                 }
         }
@@ -405,8 +521,8 @@ class searchActivity : AppCompatActivity() {
 
 
         historyAdapter = SearchHistroyAdapter(
-            onPinnedClicked = { query,isPineed ->
-                searchHistroyViewModuel.setPinned(query,!isPineed)
+            onPinnedClicked = { query,isPinned ->
+                searchHistroyViewModuel.setPinned(query,!isPinned)
             },
             onClick = {query->
                 searchViewModuel.setSearchQuery(query)
@@ -457,7 +573,7 @@ class searchActivity : AppCompatActivity() {
     }
 
     private fun setupPadding(){
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.app_bar_layout)) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
             val params = view.layoutParams as ViewGroup.MarginLayoutParams

@@ -426,24 +426,17 @@
                                 android:tint="@color/primary_90"
                                 app:srcCompat="@drawable/tab_icon_com" />
 
-                            <LinearLayout
-                                android:layout_width="wrap_content"
+                            <TextView
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_gravity="center"
                                 android:layout_marginStart="10dp"
+                                android:layout_marginEnd="8dp"
                                 android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="center"
-                                    android:fontFamily="@font/hanken_grotesk"
-                                    android:text="Auto-collapse indexing progress"
-                                    android:textColor="@color/primary_90"
-                                    android:textSize="16sp" />
-
-                            </LinearLayout>
+                                android:fontFamily="@font/hanken_grotesk"
+                                android:text="Auto-collapse indexing progress"
+                                android:textColor="@color/primary_90"
+                                android:textSize="16sp" />
 
                             <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/indictorSwitch"

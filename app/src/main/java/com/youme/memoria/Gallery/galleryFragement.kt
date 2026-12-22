@@ -43,6 +43,7 @@ import com.youme.memoria.R
 import com.youme.memoria.imageViewer.imageViewerActivity
 import com.youme.memoria.search.searchActivity
 import com.youme.memoria.settings.SettingsPrefs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -276,6 +277,7 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
         }.start()
     }
 
+
     private fun navigateToSearch(){
         val toolbar = requireView().findViewById<MaterialToolbar>(R.id.toolbar)
         toolbar.setOnMenuItemClickListener { item ->
@@ -294,6 +296,10 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
     override fun onResume() {
         super.onResume()
         Adapter.refresh()
+        lifecycleScope.launch(Dispatchers.IO) {
+            indexingViewModel.scanGallery()
+        }
+
     }
 
 

@@ -26,8 +26,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.util.Collections
 import java.util.Date
 import java.util.Locale
+import java.util.WeakHashMap
 
 class GalleryDateAdapter(private val enableSelection : Boolean =false,private val onClick : (Uri)-> Unit,
                          private var onItemSelected : (selected: MutableSet<String>) -> Unit) :
@@ -35,6 +37,7 @@ class GalleryDateAdapter(private val enableSelection : Boolean =false,private va
 
 
     private val viewPool = RecyclerView.RecycledViewPool()
+    private val activeGridAdapters = Collections.newSetFromMap(WeakHashMap<AlbumViewerAdapter, Boolean>())
     class MyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val recyclerView: RecyclerView = itemView.findViewById<RecyclerView>(R.id.rec)
         val date: TextView = itemView.findViewById<TextView>(R.id.textView17)
@@ -56,7 +59,7 @@ class GalleryDateAdapter(private val enableSelection : Boolean =false,private va
             val block = getItem(holder.bindingAdapterPosition)
             block?.let { onClick(it.images[pos].uri) }
         },enableSelection , isGroupSelection = {selectedUris.isNotEmpty()})
-
+        activeGridAdapters.add(holder.gridAdapter)
         holder.recyclerView.apply {
             this.layoutManager = GridLayoutManager(holder.itemView.context,3)
             adapter = holder.gridAdapter
@@ -75,11 +78,37 @@ class GalleryDateAdapter(private val enableSelection : Boolean =false,private va
         holder.gridAdapter?.submitData(
             dateBlock.images.map {
                 AlbumPhotoEntity("", it.uri.toString())
-            }
+            },selectedUris
         )
+    }
+    override fun onBindViewHolder(
+        holder: MyViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.contains(PAYLOAD_CLEAR_SELECTION)) {
+            holder.gridAdapter?.deselectAll()
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
+    override fun onViewRecycled(holder: MyViewHolder) {
+        super.onViewRecycled(holder)
+        holder.gridAdapter?.let { activeGridAdapters.remove(it) }
+    }
+
+    fun clearSelection(){
+        selectedUris.clear()
+        activeGridAdapters.forEach { it.deselectAll() }
+        onItemSelected(selectedUris)
+        if (itemCount > 0) {
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_CLEAR_SELECTION)
+        }
     }
 
     companion object {
+        private const val PAYLOAD_CLEAR_SELECTION = "payload_clear_selection"
         private val DIFF_CALLBACK =
             object : DiffUtil.ItemCallback<DateImageBlocks>() {
 
@@ -98,4 +127,5 @@ class GalleryDateAdapter(private val enableSelection : Boolean =false,private va
                 }
             }
     }
+
 }

@@ -1,9 +1,12 @@
 package com.youme.memoria.Album.AlbumViewer
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.ImageView
+import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -25,7 +28,7 @@ class AlbumViewerAdapter(
 
     class MyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val imageView: ImageView = itemView.findViewById(R.id.imageView13)
-        val checkMark: ImageView = itemView.findViewById(R.id.imageView14)
+        val checkMark: CheckBox = itemView.findViewById(R.id.checkBox)
         val box: MaterialCardView = itemView.findViewById(R.id.box)
 
     }
@@ -47,10 +50,7 @@ class AlbumViewerAdapter(
         val isSelected = selected.contains(photo.uri)
         holder.checkMark.isVisible = isSelected
 
-        holder.box.strokeWidth = if (isSelected) 10 else 0
-        holder.box.apply {
-            if (isSelected) {scaleX=0.9f;scaleY=0.9f} else {scaleX=1f;scaleY=1f}
-        }
+        holder.box.strokeWidth = if (isSelected) 4 else 0
 
 
         holder.itemView.setOnLongClickListener {
@@ -91,8 +91,16 @@ class AlbumViewerAdapter(
         onItemSelected(selected,items)
         notifyDataSetChanged()
     }
-    fun submitData(albums : List<AlbumPhotoEntity>){
+    fun submitData(albums : List<AlbumPhotoEntity>, syncedSelection: Set<String>? = null){
         items = albums
+        syncedSelection?.let {
+            selected.clear()
+            albums.forEach { photo ->
+                if (photo.uri in syncedSelection) {
+                    selected.add(photo.uri)
+                }
+            }
+        }
         notifyDataSetChanged()
     }
     override fun onViewRecycled(holder: MyViewHolder) {
