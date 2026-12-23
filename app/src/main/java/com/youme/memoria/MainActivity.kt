@@ -1,14 +1,18 @@
 package com.youme.memoria
 
 
+import android.Manifest
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.ViewGroup
 
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -32,7 +36,7 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             OnboardingPrefs.isOnboardingDone(this@MainActivity).collect { done ->
-                if (!done) {
+                if (!done || !hasPhotoPermission()) {
                     navigateToOnboarding()
                 }else{
                     setupScreen()
@@ -80,6 +84,12 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.commit {
             replace(R.id.fragmentContainerView,frag)
         }
+    }
+    private fun hasPhotoPermission(): Boolean {
+        val permission =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_IMAGES
+            else Manifest.permission.READ_EXTERNAL_STORAGE
+        return ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
     }
 
     private fun setupPadding(){

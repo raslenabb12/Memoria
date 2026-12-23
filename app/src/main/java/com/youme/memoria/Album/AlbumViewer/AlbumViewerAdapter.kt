@@ -67,7 +67,8 @@ class AlbumViewerAdapter(
                 onItemSelected(selected,items)
                 notifyItemChanged(position)
             }else{
-                onItemClick(position)
+                val pos = holder.bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) onItemClick(pos)
             }
 
         }
