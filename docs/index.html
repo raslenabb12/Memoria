@@ -1,135 +1,198 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Memoria – Private offline photo search for Android</title>
-<meta name="description" content="Search your photos with words in English, Arabic, French, Russian or Spanish, or with another photo. No cloud, no account, no internet permission.">
-<meta name="theme-color" content="#1C1B1F">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memoria: Offline AI Photo Search App for Android</title>
+  <link rel="icon" type="image/webp" href="https://github.com/raslenabb12/Memoria/raw/master/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp">
+  <link rel="apple-touch-icon" href="https://github.com/raslenabb12/Memoria/raw/master/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp">
+  <meta name="description" content="Free offline AI photo search for Android. Find photos by typing words or using another photo. No cloud, no account, no internet permission.">
+  <link rel="canonical" href="https://raslenabb12.github.io/Memoria/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Memoria: Offline AI Photo Search for Android">
+  <meta property="og:description" content="Free offline AI photo search for Android. Find photos by typing words or using another photo. No cloud, no account, no internet permission.">
+  <meta property="og:url" content="https://raslenabb12.github.io/Memoria/">
+  <meta property="og:image" content="https://github.com/raslenabb12/Memoria/raw/master/images/pic8.jpg">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Memoria","description":"Free offline AI photo search for Android. Find photos by typing words or using another photo. No cloud, no account, no internet permission.","operatingSystem":"Android 9+","applicationCategory":"MultimediaApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://raslenabb12.github.io/Memoria/","downloadUrl":"https://github.com/raslenabb12/Memoria/releases/latest","screenshot":"https://github.com/raslenabb12/Memoria/raw/master/images/pic7.jpg"}
+  </script>
+  <meta name="theme-color" content="#1C1B1F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <meta name="google-site-verification" content="AWocAIXgCPeBVku_P1aI-V1R86-bIHO0Jawp2ZKFj6s" />
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #1C1B1F;          
-  --surface-low: #211F23;  
-  --surface: #2B2930;     
-  --surface-high: #36343B; 
-  --on-bg: #E6E1E5;        
-  --on-variant: #CAC4D0;   
-  --outline: #938F99;      
-  --outline-soft: #444548;  
-  --primary: #D0BCFF;      
-  --on-primary: #381E72;   
-  --primary-container: #4F378B; 
-  --on-primary-container: #EADDFF; 
-  --tertiary: #EFB8C8;    
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0; background: var(--bg); color: var(--on-bg);
-  font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1.0625rem; line-height: 1.6;
-}
-a { color: var(--primary); }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
-.wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1C1B1F;
+      --surface-low: #211F23;
+      --surface: #2B2930;
+      --surface-high: #36343B;
+      --on-bg: #E6E1E5;
+      --on-variant: #CAC4D0;
+      --outline: #938F99;
+      --outline-soft: #444548;
+      --primary: #D0BCFF;
+      --on-primary: #381E72;
+      --primary-container: #4F378B;
+      --on-primary-container: #EADDFF;
+      --tertiary: #EFB8C8;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--on-bg);
+      font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 1.0625rem; line-height: 1.6;
+    }
+    a { color: var(--primary); }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
 
-.top { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 0; }
-.logo { font-weight: 800; font-size: 1.3rem; color: var(--on-bg); text-decoration: none; letter-spacing: -0.01em;margin: auto; }
-.top nav a { margin-left: 1.25rem; color: var(--on-variant); text-decoration: none; font-size: 0.95rem; }
-.top nav a:hover { color: var(--on-bg); }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 0; }
+    .logo { font-weight: 800; font-size: 1.3rem; color: var(--on-bg); text-decoration: none; letter-spacing: -0.01em;margin: auto; }
+    .top nav a { margin-left: 1.25rem; color: var(--on-variant); text-decoration: none; font-size: 0.95rem; }
+    .top nav a:hover { color: var(--on-bg); }
 
-.btn {
-  display: inline-block; border-radius: 24px; padding: 0.8rem 1.6rem; text-decoration: none;
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 500;
-  font-size: 0.9rem; letter-spacing: 0.02em;
-  background: var(--primary); color: var(--on-primary);
-}
-.btn:hover { filter: brightness(1.07); }
-.btn.secondary { background: var(--surface); color: var(--on-bg); }
-.btn.secondary:hover { background: var(--surface-high); filter: none; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn {
+      display: inline-block; border-radius: 24px; padding: 0.8rem 1.6rem; text-decoration: none;
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 500;
+      font-size: 0.9rem; letter-spacing: 0.02em;
+      background: var(--primary); color: var(--on-primary);
+    }
+    .btn:hover { filter: brightness(1.07); }
+    .btn.secondary { background: var(--surface); color: var(--on-bg); }
+    .btn.secondary:hover { background: var(--surface-high); filter: none; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-.hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2.5rem; align-items: center; padding: 3rem 0 4rem; }
-h1 { font-size: clamp(2.4rem, 6.5vw, 4rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 1rem; }
-.lead { font-size: 1.2rem; color: var(--on-variant); max-width: 30rem; margin: 0 0 1.75rem; }
-.search {
-  display: flex; align-items: center; gap: 0.75rem; background: var(--surface);
-  border-radius: 999px; padding: 0.85rem 1.25rem; margin-bottom: 1.75rem; max-width: 26rem;
-}
-.search svg { flex: none; color: var(--on-variant); }
-#q { color: var(--on-bg); }
-#q::after { content: ""; display: inline-block; width: 2px; height: 1.15em; background: var(--primary); vertical-align: text-bottom; margin-left: 2px; animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.small { color: var(--outline); font-size: 0.9rem; margin: 1rem 0 0; }
-
-
-.phone { background: #000; border: 6px solid var(--surface-high); border-radius: 2rem; overflow: hidden; line-height: 0; }
-.phone img { width: 100%; height: auto; display: block; }
-.hero .phone { max-width: 17rem; margin-left: auto; }
-
-section { padding: 3rem 0; }
-h2 { font-size: 1.9rem; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 0.5rem; }
-.sub { color: var(--on-variant); max-width: 36rem; margin: 0 0 1.75rem; }
-.shots { display: flex; gap: 1.25rem; overflow-x: auto; padding-bottom: 1rem; scroll-snap-type: x mandatory; }
-.shot { flex: 0 0 13rem; scroll-snap-align: start; margin: 0; }
-.shot figcaption { margin-top: 0.7rem; font-size: 0.92rem; color: var(--on-variant); }
+    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2.5rem; align-items: center; padding: 3rem 0 4rem; }
+    h1 { font-size: clamp(2.2rem, 5.5vw, 3.4rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 1rem; }
+    .lead { font-size: 1.2rem; color: var(--on-variant); max-width: 30rem; margin: 0 0 1.75rem; }
+    .search {
+      display: flex; align-items: center; gap: 0.75rem; background: var(--surface);
+      border-radius: 999px; padding: 0.85rem 1.25rem; margin-bottom: 1.75rem; max-width: 26rem;
+    }
+    .search svg { flex: none; color: var(--on-variant); }
+    #q { color: var(--on-bg); }
+    #q::after { content: ""; display: inline-block; width: 2px; height: 1.15em; background: var(--primary); vertical-align: text-bottom; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .small { color: var(--outline); font-size: 0.9rem; margin: 1rem 0 0; }
 
 
-.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
-.feature { background: var(--surface); border-radius: 1.5rem; padding: 1.4rem 1.5rem; }
-.feature h3 { margin: 0 0 0.35rem; font-size: 1.1rem; }
-.feature p { margin: 0; color: var(--on-variant); font-size: 0.97rem; }
-.feature.accent { background: var(--primary-container); }
-.feature.accent p { color: var(--on-primary-container); }
+    .phone { background: #000; border: 6px solid var(--surface-high); border-radius: 2rem; overflow: hidden; line-height: 0; }
+    .phone img { width: 100%; height: auto; display: block; }
+    .hero .phone { max-width: 17rem; margin-left: auto; }
+
+    section { padding: 3rem 0; }
+    h2 { font-size: 1.9rem; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 0.5rem; }
+    .sub { color: var(--on-variant); max-width: 36rem; margin: 0 0 1.75rem; }
+    .shots { display: flex; gap: 1.25rem; overflow-x: auto; padding-bottom: 1rem; scroll-snap-type: x mandatory; }
+    .shot { flex: 0 0 13rem; scroll-snap-align: start; margin: 0; }
+    .shot figcaption { margin-top: 0.7rem; font-size: 0.92rem; color: var(--on-variant); }
 
 
-.privacy ul { margin: 0; padding: 0; list-style: none; max-width: 40rem; }
-.privacy li { padding: 0.8rem 0 0.8rem 1.9rem; position: relative; border-bottom: 1px solid var(--outline-soft); }
-.privacy li::before { content: ""; position: absolute; left: 0.3rem; top: 1.35rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--tertiary); }
-
-.how p { max-width: 40rem; color: var(--on-variant); }
-
-.cta { background: var(--surface-low); border-radius: 2rem; padding: 2.5rem 1.75rem; text-align: center; }
-.cta p { color: var(--on-variant); margin: 0 auto 1.5rem; max-width: 30rem; }
-.cta .actions { justify-content: center; }
-
-footer { padding: 2.5rem 0 3rem; color: var(--outline); font-size: 0.9rem; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+    .feature { background: var(--surface); border-radius: 1.5rem; padding: 1.4rem 1.5rem; }
+    .feature h3 { margin: 0 0 0.35rem; font-size: 1.1rem; }
+    .feature p { margin: 0; color: var(--on-variant); font-size: 0.97rem; }
+    .feature.accent { background: var(--primary-container); }
+    .feature.accent p { color: var(--on-primary-container); }
 
 
-.logo_holder{ align-items: center; place-items: center;display: flex;}
+    .privacy ul { margin: 0; padding: 0; list-style: none; max-width: 40rem; }
+    .privacy li { padding: 0.8rem 0 0.8rem 1.9rem; position: relative; border-bottom: 1px solid var(--outline-soft); }
+    .privacy li::before { content: ""; position: absolute; left: 0.3rem; top: 1.35rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--tertiary); }
 
-@media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; padding-top: 1.5rem; }
-  .hero .phone { margin: 0 auto; }
-  .top nav a:first-child { display: none; }
-}
+    .how p { max-width: 40rem; color: var(--on-variant); }
 
-@media (prefers-reduced-motion: reduce) { #q::after { animation: none; } html { scroll-behavior: auto; } }
-</style>
+    .cta { background: var(--surface-low); border-radius: 2rem; padding: 2.5rem 1.75rem; text-align: center; }
+    .cta p { color: var(--on-variant); margin: 0 auto 1.5rem; max-width: 30rem; }
+    .cta .actions { justify-content: center; }
+
+    .faq details { max-width: 40rem; border-bottom: 1px solid var(--outline-soft); padding: 0.9rem 0; }
+    .faq summary { cursor: pointer; font-weight: 700; }
+    .faq summary:focus-visible { outline: 3px solid var(--primary); }
+    .faq p { color: var(--on-variant); margin: 0.5rem 0 0; }
+
+    footer { padding: 2.5rem 0 3rem; color: var(--outline); font-size: 0.9rem; }
+
+
+    .logo_holder{ align-items: center; place-items: center;display: flex;}
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; padding-top: 1.5rem; }
+      .hero .phone { margin: 0 auto; }
+      .top nav a:first-child { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { #q::after { animation: none; } html { scroll-behavior: auto; } }
+
+    /* clean style */
+    h1,h2{letter-spacing:-0.02em;font-weight:700}
+    section{padding:4rem 0;border-top:1px solid var(--outline-soft)}
+    .btn{font-family:inherit;font-weight:700;border-radius:10px}
+    .search{border-radius:12px}
+    .features{gap:2rem}
+    .feature,.feature.accent{background:none;border-radius:0;padding:0}
+    .feature.accent p{color:var(--on-variant)}
+    .cta{background:none;padding:0}
+    .phone{border-width:4px;border-radius:1.5rem}
+
+    /* scrollbar */
+    html,.shots{scrollbar-width:thin;scrollbar-color:var(--outline-soft) transparent}
+    @supports selector(::-webkit-scrollbar){
+      html,.shots{scrollbar-width:auto;scrollbar-color:auto}
+      ::-webkit-scrollbar{width:8px;height:6px}
+      ::-webkit-scrollbar-track{background:transparent}
+      ::-webkit-scrollbar-thumb{background:var(--outline-soft);border-radius:99px}
+      ::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+    }
+
+    .shots{scrollbar-width:none}
+    .shots::-webkit-scrollbar{display:none}
+    .logo{color:#fff;text-shadow:0 0 6px #1e40ff,0 0 14px #1e3acb,0 0 28px #142a9e}
+    .gh{display:inline-block;width:1.1em;height:1.1em;margin-right:.45em;vertical-align:-.18em;background:currentColor;
+      -webkit-mask:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/github.svg) center/contain no-repeat;
+      mask:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/github.svg) center/contain no-repeat}
+
+    /* wider layout */
+    .wrap{max-width:82rem;padding:0 clamp(1.25rem,4vw,3rem)}
+    .shot{flex-basis:15rem}
+    .privacy ul,.faq details,.how p{max-width:52rem}
+    /* drag to scroll */
+    @media (pointer:fine){.shots{cursor:grab;user-select:none}}
+    .shots.drag{cursor:grabbing;scroll-snap-type:none}
+    .shots img{-webkit-user-drag:none}
+
+    .timeline{list-style:none;margin:1.5rem 0 0;padding:0;max-width:52rem}
+    .timeline li{position:relative;padding:0 0 1.5rem 1.6rem;border-left:2px solid var(--outline-soft)}
+    .timeline li::before{content:"";position:absolute;left:-7px;top:.4rem;width:12px;height:12px;border-radius:50%;background:var(--primary)}
+    .timeline h3{display:inline;font-size:1.05rem;margin-right:.75rem}
+    .timeline time{color:var(--outline);font-size:.9rem}
+    .timeline p{margin:.25rem 0 0;color:var(--on-variant)}
+    .older summary{cursor:pointer;font-weight:700}
+  </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="logo_holder">
-    <img alt="" height="50" width="50" src="https://github.com/raslenabb12/Memoria/raw/master/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp"/>
-    <a class="logo" href="#">Memoria</a>
+      <img alt="" height="50" width="50" src="https://github.com/raslenabb12/Memoria/raw/master/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp"/>
+      <a class="logo" href="#">Memoria</a>
     </div>
-    
+
     <nav>
       <a href="#screens">Screenshots</a>
+      <a href="#releases">Releases</a>
       <a href="#privacy">Privacy</a>
-      <a href="https://github.com/raslenabb12/Memoria">GitHub</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/raslenabb12/Memoria"><span class="gh" aria-hidden="true"></span>GitHub</a>
     </nav>
   </header>
 
   <div class="hero">
     <div>
-      <h1>Search your photos with words.</h1>
+      <h1>Memoria: search your photos with words, offline.</h1>
       <p class="lead">Memoria is a free Android app that finds photos in your gallery by what's in them. No cloud, no account, nothing leaves your phone.</p>
       <div class="search" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -137,16 +200,17 @@ footer { padding: 2.5rem 0 3rem; color: var(--outline); font-size: 0.9rem; }
       </div>
       <div class="actions">
         <a class="btn" href="https://github.com/raslenabb12/Memoria/releases/latest">Download for Android</a>
-        <a class="btn secondary" href="https://github.com/raslenabb12/Memoria">View source</a>
+        <a class="btn secondary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/raslenabb12/Memoria">Add to Obtainium</a>
+        <a class="btn secondary" href="https://github.com/raslenabb12/Memoria"><span class="gh" aria-hidden="true"></span>View source</a>
       </div>
-      <p class="small">Free and open source. Android 9 or newer. About 100 MB.</p>
+      <p class="small">Free and open source. Android 9 or newer. About 100 MB to download, more once installed.</p>
     </div>
-    <div class="phone"><img src="https://github.com/raslenabb12/Memoria/raw/master/images/pic8.jpg" alt="Memoria showing photo search results for the word cat" width="540" height="1230"></div>
+    <div class="phone"><img src="https://github.com/raslenabb12/Memoria/raw/master/images/pic7.jpg" alt="Memoria showing photo search results for the word cat" width="540" height="1230"></div>
   </div>
 
   <section id="screens">
     <h2>See it in action</h2>
-    <p class="sub">Swipe through the app.</p>
+    <p class="sub">Swipe or drag through the app.</p>
     <div class="shots">
       <figure class="shot"><div class="phone"><img loading="lazy" src="https://github.com/raslenabb12/Memoria/raw/master/images/pic7.jpg" alt="Gallery grid with an indexing progress bar" width="540" height="1230"></div><figcaption>Browse while indexing runs in the background</figcaption></figure>
       <figure class="shot"><div class="phone"><img loading="lazy" src="https://github.com/raslenabb12/Memoria/raw/master/images/pic8.jpg" alt="Search results for the word cat" width="540" height="1230"></div><figcaption>Search by meaning, not tags</figcaption></figure>
@@ -161,13 +225,39 @@ footer { padding: 2.5rem 0 3rem; color: var(--outline); font-size: 0.9rem; }
     <h2>What it does</h2>
     <p class="sub">Everything runs on your phone.</p>
     <div class="features">
+      <div class="feature"><h3>Duplicate detection</h3><p>Find duplicate photos, then select several to trash or delete.</p></div>
+      <div class="feature"><h3>Multi-select</h3><p>Select several search results and act on them together.</p></div>
+      <div class="feature"><h3>Crop to search</h3><p>Crop to one face or object and search with just that part.</p></div>
       <div class="feature accent"><h3>Five languages</h3><p>Search in English, Arabic, French, Russian or Spanish. No translation step.</p></div>
       <div class="feature"><h3>Search by meaning</h3><p>Type "birthday cake" or "snowy mountains". Photos don't need tags or captions.</p></div>
-      <div class="feature"><h3>Search with a photo</h3><p>Pick any image, crop it to one face or object, or share one from another app into Memoria.</p></div>
+      <div class="feature"><h3>Search with a photo</h3><p>Pick any image, or share one from another app into Memoria.</p></div>
       <div class="feature"><h3>Find Similar</h3><p>Open a photo and tap once to see more like it.</p></div>
       <div class="feature"><h3>Smart Albums</h3><p>Experimental. Create an album and Memoria suggests matching photos as your library grows.</p></div>
       <div class="feature"><h3>Filters and folders</h3><p>Narrow results by date, folder or camera. Choose which folders get indexed, so screenshots stay out.</p></div>
     </div>
+  </section>
+
+  <section id="releases">
+    <h2>Release timeline</h2>
+    <ol class="timeline">
+      <li><h3>1.14.0 beta</h3><time>22 Dec 2026</time><p>Duplicate photo detection and multi-select actions in search results.</p></li>
+      <li><h3>1.13.0 beta</h3><time>10 Dec 2026</time><p>Links that open a search from other apps, and a crash fix for large libraries.</p></li>
+      <li><h3>1.12.0 beta</h3><time>5 Dec 2026</time><p>New photo viewer design, album search presets and a viewer fix for Android 11+.</p></li>
+      <li><h3>1.11.0 beta</h3><time>18 Nov 2026</time><p>Swipe to dismiss, zoom, search layouts and filters for photo search.</p></li>
+      <li><h3>1.10.0 beta</h3><time>7 Nov 2026</time><p>Gallery grouped by date and folder search.</p></li>
+    </ol>
+    <details class="older"><summary>Earlier releases</summary>
+      <ol class="timeline">
+        <li><h3>1.9.0 beta</h3><time>25 Oct 2026</time><p>Add any photo to an album by hand.</p></li>
+        <li><h3>1.8.0 beta</h3><time>17 Oct 2026</time><p>More reliable background indexing and new icons.</p></li>
+        <li><h3>1.7.0 beta</h3><time>13 Oct 2026</time><p>Multilingual search in five languages.</p></li>
+        <li><h3>1.6.0 beta</h3><time>11 Oct 2026</time><p>Search history, crop to search and sharing from other apps.</p></li>
+        <li><h3>1.5.0 beta</h3><time>3 Oct 2026</time><p>Much smaller app and albums from reference photos.</p></li>
+        <li><h3>1.4.0 beta</h3><time>21 Sep 2026</time><p>Folder selection and first-run setup.</p></li>
+        <li><h3>1.3.0 beta</h3><time>19 Sep 2026</time><p>Smart Albums.</p></li>
+        <li><h3>1.0.0 beta</h3><time>16 Aug 2026</time><p>First beta with the redesigned interface.</p></li>
+      </ol></details>
+    <p><a href="https://github.com/raslenabb12/Memoria/releases">All release notes</a></p>
   </section>
 
   <section id="privacy" class="privacy">
@@ -185,15 +275,25 @@ footer { padding: 2.5rem 0 3rem; color: var(--outline); font-size: 0.9rem; }
     <p>Memoria runs Apple's MobileCLIP model on your phone. It turns each photo, and each thing you type, into a list of numbers. Photos whose numbers are closest to your search come first. Indexing runs in the background, and you can pause it any time.</p>
   </section>
 
+  <section id="faq" class="faq">
+    <h2>Questions and answers</h2>
+    <details><summary>How do I search photos offline on Android?</summary><p>Install Memoria, choose the folders to index, then type what you’re looking for, such as “birthday cake”. Search runs on your phone.</p></details>
+    <details><summary>Is Memoria a private alternative to Google Photos search?</summary><p>Yes, for searching. Memoria has no internet permission and needs no account. It doesn’t back up or sync your photos.</p></details>
+    <details><summary>Which languages can I search in?</summary><p>English, Arabic, French, Russian and Spanish.</p></details>
+    <details><summary>Is Memoria free?</summary><p>Yes. It’s free, open source and has no ads.</p></details>
+    <details><summary>How much storage does it need?</summary><p>The download is about 100 MB. The installed app and its photo index take more space.</p></details>
+  </section>
+
   <section>
     <div class="cta">
       <h2>Get Memoria</h2>
       <p>Download the latest APK from GitHub Releases. Updates keep your existing index and albums.</p>
       <div class="actions">
         <a class="btn" href="https://github.com/raslenabb12/Memoria/releases/latest">Download the latest version</a>
-        <a class="btn secondary" href="https://github.com/raslenabb12/Memoria">GitHub</a>
+        <a class="btn secondary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/raslenabb12/Memoria">Add to Obtainium</a>
+        <a class="btn secondary" href="https://github.com/raslenabb12/Memoria"><span class="gh" aria-hidden="true"></span>GitHub</a>
       </div>
-      <p class="small" style="margin-top:1rem">You may need to allow installs from your browser or file manager the first time.</p>
+      <p class="small" style="margin-top:1rem">With <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> installed, you can track new releases from GitHub. You may need to allow installs from your browser or file manager the first time.</p>
     </div>
   </section>
 
@@ -204,21 +304,39 @@ footer { padding: 2.5rem 0 3rem; color: var(--outline); font-size: 0.9rem; }
 </div>
 
 <script>
-(function () {
-  var el = document.getElementById("q");
-  var queries = ["dog at the beach", "birthday cake", "كلب على الشاطئ", "montagnes enneigées", "закат над морем", "gato durmiendo"];
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = queries[0]; return; }
-  var qi = 0, ci = 0, deleting = false;
-  function tick() {
-    var text = queries[qi];
-    el.textContent = text.slice(0, ci);
-    if (!deleting && ci < text.length) { ci++; return setTimeout(tick, 80); }
-    if (!deleting) { deleting = true; return setTimeout(tick, 1500); }
-    if (ci > 0) { ci--; return setTimeout(tick, 35); }
-    deleting = false; qi = (qi + 1) % queries.length; setTimeout(tick, 300);
-  }
-  tick();
-})();
+  (function () {
+    var el = document.getElementById("q");
+    var queries = ["dog at the beach", "birthday cake", "كلب على الشاطئ", "montagnes enneigées", "закат над морем", "gato durmiendo"];
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = queries[0]; return; }
+    var qi = 0, ci = 0, deleting = false;
+    function tick() {
+      var text = queries[qi];
+      el.textContent = text.slice(0, ci);
+      if (!deleting && ci < text.length) { ci++; return setTimeout(tick, 80); }
+      if (!deleting) { deleting = true; return setTimeout(tick, 1500); }
+      if (ci > 0) { ci--; return setTimeout(tick, 35); }
+      deleting = false; qi = (qi + 1) % queries.length; setTimeout(tick, 300);
+    }
+    tick();
+  })();
+</script>
+<script>
+  (function () {
+    var row = document.querySelector(".shots"), x = 0, left = 0;
+    row.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      e.preventDefault();
+      x = e.clientX; left = row.scrollLeft;
+      row.classList.add("drag");
+      row.setPointerCapture(e.pointerId);
+    });
+    row.addEventListener("pointermove", function (e) {
+      if (row.classList.contains("drag")) row.scrollLeft = left - (e.clientX - x);
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) {
+      row.addEventListener(n, function () { row.classList.remove("drag"); });
+    });
+  })();
 </script>
 </body>
 </html>
