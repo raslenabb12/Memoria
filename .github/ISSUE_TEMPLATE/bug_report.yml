@@ -34,7 +34,7 @@ body:
     attributes:
       label: Memoria version
       description: Settings > Version
-      placeholder: "v1.6.0-beta"
+      placeholder: "v1.x.x-beta"
     validations:
       required: true
 
@@ -53,7 +53,7 @@ body:
     id: upgraded-from
     attributes:
       label: If you updated, which version were you on before?
-      placeholder: "v1.5.0-beta"
+      placeholder: "v1.x.x-beta"
 
   - type: input
     id: device
@@ -67,7 +67,7 @@ body:
     id: ram
     attributes:
       label: Device RAM
-      placeholder: "8 GB"
+      placeholder: "4 GB"
 
   - type: input
     id: library-size
@@ -81,4 +81,3 @@ body:
     attributes:
       label: Logs, screenshots, or screen recording
       description: Drag files into this box. If you can run `adb logcat` while reproducing the problem, paste the relevant part here.
-      render: shell
