@@ -210,10 +210,7 @@ class FilterBottomFrag(): BottomSheetDialogFragment(R.layout.filter_layout) {
 
         val folders = repo.getFoldersList().map { FolderInfo(0,it.folderPath,it.folderPath.substringBeforeLast("/").substringAfterLast("/"),it.folderPath,it.count.toInt()) }
         Adapter = FoldersAdapter(lifecycleScope)
-
-        Adapter.submitData(folders)
-
-        Adapter.setSelected(selectedFolders.toSet())
+        Adapter.setSelectedWithFolders(selectedFolders.toSet(),folders)
 
         val recyclerView = requireView().findViewById<RecyclerView>(R.id.rec)
         recyclerView.apply {

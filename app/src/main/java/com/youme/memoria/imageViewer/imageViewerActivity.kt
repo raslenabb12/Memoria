@@ -129,17 +129,21 @@ class imageViewerActivity : AppCompatActivity(){
     }
 
     private fun showDateAndTime(viewpager2 : ViewPager2){
-        val toolbar  = findViewById<MaterialToolbar>(R.id.materialToolbar3)
-        val imageUri = Adatper.peek(viewpager2.currentItem)?.uri
-        imageUri?.let {
-            val fmDate = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
-            val fmTime = SimpleDateFormat("HH:mm", Locale.getDefault())
-            val metaData = ImageUtil.getPhotoMetadata(this@imageViewerActivity,it)
-            metaData?.let {
-                toolbar.setTitle(fmDate.format(Date(metaData.first)))
-                toolbar.setSubtitle(fmTime.format(Date(metaData.first)))
-            }
+        try {
+            val toolbar  = findViewById<MaterialToolbar>(R.id.materialToolbar3)
+            val imageUri = Adatper.peek(viewpager2.currentItem)?.uri
+            imageUri?.let {
+                val fmDate = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
+                val fmTime = SimpleDateFormat("HH:mm", Locale.getDefault())
+                val metaData = ImageUtil.getPhotoMetadata(this@imageViewerActivity,it)
+                metaData?.let {
+                    toolbar.setTitle(fmDate.format(Date(metaData.first)))
+                    toolbar.setSubtitle(fmTime.format(Date(metaData.first)))
+                }
 
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 

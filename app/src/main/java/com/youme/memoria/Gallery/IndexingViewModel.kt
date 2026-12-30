@@ -89,6 +89,7 @@ class IndexingViewModel(
                 scanGallery()
                 getBatteryTemperature()
                 getAvailableFolders()
+                getFormattedDatabaseSize("photo_db")
             }
             launch {
                 wm.getWorkInfosForUniqueWorkFlow(IndexingWorker.UNIQUE_NAME).collect { list ->

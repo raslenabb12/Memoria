@@ -27,8 +27,9 @@ import kotlinx.coroutines.launch
 class FoldersAdapter(val lifecycle: LifecycleCoroutineScope) : RecyclerView.Adapter<FoldersAdapter.MyViewHolder>() {
 
 
-    private var items: List<FolderInfo> =emptyList()
+    var items: List<FolderInfo> =emptyList()
     private var filteredItems  : List<FolderInfo> = emptyList()
+    var loadState : Boolean = false
 
     private val _selectedFolders = MutableStateFlow<Set<String>>(emptySet())
     val selectedFoldersFlow: StateFlow<Set<String>> = _selectedFolders.asStateFlow()
@@ -83,8 +84,15 @@ class FoldersAdapter(val lifecycle: LifecycleCoroutineScope) : RecyclerView.Adap
         _selectedFolders.value = emptySet()
         notifyDataSetChanged()
     }
+    fun setSelectedWithFolders(ids: Set<String>,folders : List<FolderInfo>){
+        _selectedFolders.value=ids
+        items = folders
+        filteredItems = folders
+        notifyDataSetChanged()
+    }
     fun setSelected(ids: Set<String>){
         _selectedFolders.value=ids
+        loadState=true
         notifyDataSetChanged()
     }
     override fun onViewRecycled(holder: MyViewHolder) {

@@ -21,6 +21,8 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.youme.memoria.Album.AlbumViewer.AlbumPhotoViewer
 import com.youme.memoria.Album.AlbumViewer.animateVisibility
 import com.youme.memoria.R
+import com.youme.memoria.Utlis.observe
+import com.youme.memoria.roomCach.AlbumsList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -36,16 +38,15 @@ class AlbumFragment : Fragment(R.layout.album_layout) {
         super.onViewCreated(view, savedInstanceState)
         Adapter = AlbumAdapter(emptyList(), onItemClick = {albumId ,title,size->
             AlbumPhotoViewer(albumId, title).show(parentFragmentManager,"")
-        }, onItemSelected = {selected ->
-            setupSelectionUI(selected)
-        })
+        }, onItemSelected =::setupSelectionUI)
+
+        viewModuel.albumsFlow.observe(viewLifecycleOwner, Lifecycle.State.STARTED,::onAlbumsLoad)
 
         setupRecycView()
 
         view.findViewById<FloatingActionButton>(R.id.CreateAlbum).setOnClickListener{
             CreateAlbumBottomFrag().show(parentFragmentManager,"")
         }
-        setupUIDate()
     }
     private fun setupSelectionUI(selected: List<String>) {
         val deleteButton = requireView().findViewById<MaterialButton>(R.id.button15)
@@ -69,19 +70,11 @@ class AlbumFragment : Fragment(R.layout.album_layout) {
             adapter = Adapter
         }
     }
-    private fun setupUIDate(){
+
+    private fun onAlbumsLoad(albums : List<AlbumsList>){
         val emptyState = requireView().findViewById<View>(R.id.emptyState)
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
-                viewModuel.albumsFlow.collectLatest {data->
-                    emptyState.isVisible=data.isEmpty()
-                    Adapter.submitData(data)
-
-                }
-            }
-
-        }
-
+        emptyState.isVisible=albums.isEmpty()
+        Adapter.submitData(albums)
     }
     override fun onResume() {
         super.onResume()

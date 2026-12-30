@@ -21,6 +21,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.youme.memoria.Album.AlbumViewModel
 import com.youme.memoria.Album.CreateAlbumBottomFrag
 import com.youme.memoria.R
+import com.youme.memoria.Utlis.observe
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -59,7 +60,6 @@ class AddToAlbumBottomSheet(private val uri : String) : BottomSheetDialogFragmen
 
     private fun setupRecycleView(){
         Adapter = ListAlbumAdapter(){toRemove,albumId->
-            Log.d("testDataset", "onViewCreated: $toRemove $albumId $uri")
             if (toRemove) albumViewModel.deletePhotoFromAlbum(uri,albumId) else albumViewModel.addPhotoToAlbum(uri,albumId)
 
         }
@@ -71,15 +71,12 @@ class AddToAlbumBottomSheet(private val uri : String) : BottomSheetDialogFragmen
             layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL,false)
             adapter = Adapter
         }
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
-                albumViewModel.getAlbumsWithImageCheck(uri).collectLatest {data->
-                    requireView().findViewById<View>(R.id.emptyState).isVisible=data.isEmpty()
-                    Adapter.submitData(data)
-
-                }
-            }
-
+        albumViewModel.getAlbumsWithImageCheck(uri).observe(viewLifecycleOwner, Lifecycle.State.STARTED) { data->
+            requireView().findViewById<View>(R.id.emptyState).isVisible=data.isEmpty()
+            Adapter.submitData(data)
         }
+
+
+
     }
 }

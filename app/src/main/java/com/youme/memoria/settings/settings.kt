@@ -8,6 +8,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.preference.PreferenceFragment
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -31,13 +32,19 @@ import kotlin.getValue
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.switchmaterial.SwitchMaterial
+import com.youme.memoria.Utlis.observe
 import com.youme.memoria.settings.Duplicates.DuplicatesViewer
 import com.youme.memoria.settings.FoldersManager.FoldersManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 class SettingsFragment : Fragment(R.layout.settings_layout) {
     private val indexingViewModel: IndexingViewModel by activityViewModels {
@@ -49,6 +56,7 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
             indexingViewModel.startIndexing()
             if (!granted) Toast.makeText(requireContext(),"started indexing without notification", Toast.LENGTH_SHORT).show()
         }
+
 
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -63,76 +71,133 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
             indexingViewModel.startIndexing()
         }
     }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        indexingViewModel.state.observe(viewLifecycleOwner, Lifecycle.State.STARTED,::onIndexingStateChanged)
+        indexingViewModel.batteryTemp.observe(viewLifecycleOwner,Lifecycle.State.STARTED,::onBatteryTempChanged)
+        indexingViewModel.dbSize.observe(viewLifecycleOwner,Lifecycle.State.STARTED,::onDBSizeChanged)
+
+
         setupGeneralSettings()
         setupFolders()
-        setupIndexingUi()
-        setupUI()
         setUpAppVersion()
         openRepo()
-    }
-    private fun setupUI(){
-        val dBSizeText = requireView().findViewById<TextView>(R.id.db_size)
-        val batteryStatusChip = requireView().findViewById<Chip>(R.id.chip)
-        val alertText = requireView().findViewById<TextView>(R.id.textView4)
-        indexingViewModel.getFormattedDatabaseSize("photo_db")
 
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    indexingViewModel.dbSize.collectLatest {
-                        dBSizeText.text =it
-                    }
-                }
-
-                launch {
-                    indexingViewModel.batteryTemp.collectLatest { temp ->
-                        batteryStatusChip.apply {
-                            text = "$temp°C"
-
-                            when {
-                                temp < 35f -> {
-                                    chipIconTint = ColorStateList.valueOf(Color.GREEN)
-                                    alertText.isVisible = false
-                                }
-
-                                temp < 42f -> {
-                                    val color = ColorStateList.valueOf("#FFA500".toColorInt())
-                                    chipIconTint = color
-                                    alertText.apply {
-                                        text = "Running a bit slower to keep your phone cool"
-                                        isVisible = true
-                                        setTextColor(color)
-                                    }
-                                }
-
-                                else -> {
-                                    val color = ColorStateList.valueOf(Color.RED)
-                                    chipIconTint = color
-                                    alertText.apply {
-                                        text =
-                                            "Paused — your device is warm. Indexing will resume once it cools down."
-                                        isVisible = true
-                                        setTextColor(color)
-                                    }
-                                }
-                            }
-                        }
-                }
-
-                }
-            }
-        }
 
         requireView().findViewById<View>(R.id.find_duplicates).setOnClickListener {
             DuplicatesViewer().show(parentFragmentManager,"")
         }
-
-
     }
 
+
+    private fun onBatteryTempChanged(temp : Float){
+        val batteryStatusChip = requireView().findViewById<Chip>(R.id.chip)
+        val alertText = requireView().findViewById<TextView>(R.id.textView4)
+        batteryStatusChip.apply {
+            text = "$temp°C"
+
+            when {
+                temp < 35f -> {
+                    chipIconTint = ColorStateList.valueOf(Color.GREEN)
+                    alertText.isVisible = false
+                }
+
+                temp < 42f -> {
+                    val color = ColorStateList.valueOf("#FFA500".toColorInt())
+                    chipIconTint = color
+                    alertText.apply {
+                        text = "Running a bit slower to keep your phone cool"
+                        isVisible = true
+                        setTextColor(color)
+                    }
+                }
+
+                else -> {
+                    val color = ColorStateList.valueOf(Color.RED)
+                    chipIconTint = color
+                    alertText.apply {
+                        text =
+                            "Paused — your device is warm. Indexing will resume once it cools down."
+                        isVisible = true
+                        setTextColor(color)
+                    }
+                }
+            }
+        }
+    }
+    private fun onDBSizeChanged(size: String){
+        val dBSizeText = requireView().findViewById<TextView>(R.id.db_size)
+        dBSizeText.text =size
+    }
+    private fun onIndexingStateChanged(state: IndexingViewModel.IndexingState){
+        val progressLog = requireView().findViewById<TextView>(R.id.textView7)
+        val progressBar = requireView().findViewById<LinearProgressIndicator>(R.id.progressBar2)
+        val etaLog = requireView().findViewById<TextView>(R.id.textView5)
+
+        val pauseBt = requireView().findViewById<MaterialButton>(R.id.button3)
+        val resumeBt = requireView().findViewById<MaterialButton>(R.id.button4)
+        try {
+            when (state) {
+                is IndexingViewModel.IndexingState.Ready -> {
+                    progressLog.text = "${state.processed}/${state.total}"
+                    progressBar.max = state.total
+                    progressBar.progress = state.processed
+
+                    etaLog.text = "${(state.processed * 100) / state.total}%"
+
+                    resumeBt.apply {
+                        isEnabled = true
+                        setOnClickListener {
+                            progressLog.text = "Loading.."
+                            requestNotificationPermissionIfNeeded()
+                        }
+                    }
+                    pauseBt.isEnabled = false
+                }
+
+                is IndexingViewModel.IndexingState.Running -> {
+                    progressLog.text = "${state.processed}/${state.total}"
+                    progressBar.max = state.total
+                    progressBar.progress = state.processed
+                    val old = " ETA: ${"%.1f".format(state.etaMinutes)}Min"
+
+                    etaLog.apply {
+                        isVisible = true
+                        text = "${(state.processed * 100) / state.total}%  ETA: ${
+                            formatEta(state.etaMinutes.toLong())
+                        }"
+                    }
+
+                    pauseBt.apply {
+                        isEnabled = true
+                        setOnClickListener {
+                            indexingViewModel.pause()
+                        }
+                    }
+                    resumeBt.isEnabled = false
+                }
+
+                is IndexingViewModel.IndexingState.Idle -> {
+
+                }
+
+                is IndexingViewModel.IndexingState.Completed -> {
+                    pauseBt.isEnabled = false
+                    resumeBt.isEnabled = false
+                    etaLog.isVisible = false
+                    progressLog.text = "${state.total}/${state.total}"
+
+                    progressBar.apply {
+                        max = state.total
+                        progress = state.total
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // no done yet
+        }
+    }
     private fun openRepo(){
         val repoContainer = requireView().findViewById<MaterialCardView>(R.id.repo)
         repoContainer.setOnClickListener {
@@ -149,81 +214,6 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
         val versionText = requireView().findViewById<TextView>(R.id.version)
         versionText.text=versionName
     }
-    private fun setupIndexingUi(){
-        val progressLog = requireView().findViewById<TextView>(R.id.textView7)
-        val progressBar = requireView().findViewById<LinearProgressIndicator>(R.id.progressBar2)
-        val etaLog = requireView().findViewById<TextView>(R.id.textView5)
-
-        val pauseBt = requireView().findViewById<MaterialButton>(R.id.button3)
-        val resumeBt = requireView().findViewById<MaterialButton>(R.id.button4)
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                indexingViewModel.state.collectLatest { state ->
-                    try {
-                        when (state) {
-                            is IndexingViewModel.IndexingState.Ready -> {
-                                progressLog.text = "${state.processed}/${state.total}"
-                                progressBar.max = state.total
-                                progressBar.progress = state.processed
-
-                                etaLog.text = "${(state.processed * 100) / state.total}%"
-
-                                resumeBt.apply {
-                                    isEnabled = true
-                                    setOnClickListener {
-                                        progressLog.text = "Loading.."
-                                        requestNotificationPermissionIfNeeded()
-                                    }
-                                }
-                                pauseBt.isEnabled = false
-                            }
-
-                            is IndexingViewModel.IndexingState.Running -> {
-                                progressLog.text = "${state.processed}/${state.total}"
-                                progressBar.max = state.total
-                                progressBar.progress = state.processed
-                                val old = " ETA: ${"%.1f".format(state.etaMinutes)}Min"
-
-                                etaLog.apply {
-                                    isVisible = true
-                                    text = "${(state.processed * 100) / state.total}%  ETA: ${
-                                        formatEta(state.etaMinutes.toLong())
-                                    }"
-                                }
-
-                                pauseBt.apply {
-                                    isEnabled = true
-                                    setOnClickListener {
-                                        indexingViewModel.pause()
-                                    }
-                                }
-                                resumeBt.isEnabled = false
-                            }
-
-                            is IndexingViewModel.IndexingState.Idle -> {
-
-                            }
-
-                            is IndexingViewModel.IndexingState.Completed -> {
-                                pauseBt.isEnabled = false
-                                resumeBt.isEnabled = false
-                                etaLog.isVisible = false
-                                progressLog.text = "${state.total}/${state.total}"
-
-                                progressBar.apply {
-                                    max = state.total
-                                    progress = state.total
-                                }
-                            }
-                        }
-                    } catch (e: Exception) {
-                        // no done yet
-                    }
-                }
-            }
-        }
-
-    }
     private fun setupFolders(){
 
         val manageFoldersButton = requireView().findViewById<MaterialCardView>(R.id.manageFoldersButt)
@@ -233,40 +223,24 @@ class SettingsFragment : Fragment(R.layout.settings_layout) {
             FoldersManager().show(parentFragmentManager,"")
         }
 
+        indexingViewModel.folderPrefs.selectedBuckets.observe(viewLifecycleOwner,Lifecycle.State.STARTED,{
+            indexingViewModel.scanGallery()
+            requireView().findViewById<TextView>(R.id.textView33).text = "${it.size} selected"
+        })
+        indexingViewModel.folders.observe(viewLifecycleOwner, Lifecycle.State.STARTED,{  foldersTitle.text = "Manage Folders (${it.size})"})
+
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    indexingViewModel.folders.collectLatest { folders->
-                        foldersTitle.text = "Manage Folders (${folders.size})"
-                    }
-                }
-
-                launch {
-                    indexingViewModel.getBatteryTemperature()
-                }
-
-                launch {
-                    indexingViewModel.folderPrefs.selectedBuckets.collectLatest { selectedFolders->
-                        indexingViewModel.scanGallery()
-
-                        view?.let {
-                            it.findViewById<TextView>(R.id.textView33).text = "${selectedFolders.size} selected"
-                        }
-                    }
-                }
+                indexingViewModel.getBatteryTemperature()
             }
         }
     }
     private fun setupGeneralSettings(){
         val indicatorSwitch = requireView().findViewById<MaterialSwitch>(R.id.indictorSwitch)
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
-                SettingsPrefs.getIndicatorStatus(requireContext()).collectLatest {status->
-                    indicatorSwitch.isChecked = status
-                }
-            }
-        }
+        SettingsPrefs.getIndicatorStatus(requireContext())
+            .observe(viewLifecycleOwner, Lifecycle.State.STARTED,{indicatorSwitch.isChecked = it})
+
         indicatorSwitch.setOnCheckedChangeListener { _, bool ->
             viewLifecycleOwner.lifecycleScope.launch {
                 SettingsPrefs.setIndicatorStatus(requireContext(),bool)

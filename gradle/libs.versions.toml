@@ -13,6 +13,7 @@ cardview = "1.0.0"
 fragment = "1.9.0"
 ucrop = "2.2.10"
 coreKtxVersion = "1.7.0"
+preferenceKtx = "1.2.1"
 
 [libraries]
 
@@ -31,6 +32,7 @@ androidx-cardview = { group = "androidx.cardview", name = "cardview", version.re
 androidx-fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
 ucrop = { module = "com.github.yalantis:ucrop", version.ref = "ucrop" }
 core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "coreKtxVersion" }
+androidx-preference-ktx = { group = "androidx.preference", name = "preference-ktx", version.ref = "preferenceKtx" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.core.view.isEmpty
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingData
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -29,6 +30,7 @@ import com.youme.memoria.Gallery.GalleryDateAdapter
 import com.youme.memoria.MainActivity
 import com.youme.memoria.R
 import com.youme.memoria.Utlis.MediaDeleter
+import com.youme.memoria.Utlis.observe
 import com.youme.memoria.imageViewer.imageViewerActivity
 import com.youme.memoria.roomCach.AlbumPhotoEntity
 import com.youme.memoria.search.SearchResultCache
@@ -103,14 +105,12 @@ class DuplicatesViewer : BottomSheetDialogFragment(R.layout.album_viewer_layout)
 
     private fun setupRecycleView(){
         Adapter = GalleryDateAdapter(true, onClick = {uri ->
-            viewLifecycleOwner.lifecycleScope.launch {
-                val intent = Intent(requireContext(), imageViewerActivity::class.java)
-                val pos =   SearchResultCache.searchResults?.indexOfFirst { it.uri == uri }
-                intent.putExtra("pos", pos)
-                intent.putExtra("from_search",true)
+            val intent = Intent(requireContext(), imageViewerActivity::class.java)
+            val pos =   SearchResultCache.searchResults?.indexOfFirst { it.uri == uri }
+            intent.putExtra("pos", pos)
+            intent.putExtra("from_search",true)
+            startActivity(intent)
 
-                startActivity(intent)
-            }
         }
         , onItemSelected = {selected -> setupSelectedUi(selected.toList())})
 
@@ -120,14 +120,13 @@ class DuplicatesViewer : BottomSheetDialogFragment(R.layout.album_viewer_layout)
             layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL,false)
             adapter = Adapter
         }
-        lifecycleScope.launch {
             viewModuel.duplicatesGroup.combine(removedUris){grps,deleted->
                 grps.map { grp -> grp.copy(images = grp.images.filter { it.uri !in deleted }.toMutableList()) }.filter { it.images.size > 1 }
-            }.collectLatest { data->
+            }.observe(viewLifecycleOwner, Lifecycle.State.STARTED) { data->
                 Adapter.submitData(PagingData.from(data))
                 SearchResultCache.searchResults = data.flatMap {grp-> grp.images }
             }
-        }
+
 
 
     }

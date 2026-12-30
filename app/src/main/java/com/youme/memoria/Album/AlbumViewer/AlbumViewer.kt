@@ -18,6 +18,7 @@ import androidx.core.net.toUri
 import androidx.core.view.isEmpty
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -31,6 +32,7 @@ import com.youme.memoria.Album.AlbumViewModel
 import com.youme.memoria.Album.deleteAlert
 import com.youme.memoria.ImageLoading.ImageUriItem
 import com.youme.memoria.R
+import com.youme.memoria.Utlis.observe
 import com.youme.memoria.imageViewer.imageViewerActivity
 import com.youme.memoria.roomCach.AlbumPhotoEntity
 import com.youme.memoria.search.SearchResultCache
@@ -38,10 +40,11 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.getValue
 
-class AlbumPhotoViewer(private val albumId:String,private val title:String) : BottomSheetDialogFragment(R.layout.album_viewer_layout) {
+class AlbumPhotoViewer(private val albumId:String,private val title:String) : BottomSheetDialogFragment(R.layout.album_viewer_layout)
+     {
     override fun getTheme(): Int = R.style.Theme_Memoria_BottomSheet
 
-    private val viewModuel: AlbumViewModel by viewModels()
+    private val viewModel: AlbumViewModel by viewModels()
 
 
     private lateinit var Adapter: AlbumViewerAdapter
@@ -86,14 +89,13 @@ class AlbumPhotoViewer(private val albumId:String,private val title:String) : Bo
 
     }
     private fun  setupUI(){
-        lifecycleScope.launch {
-            viewModuel.getAlbumPhotos(albumId).collectLatest { photos->
+        viewModel.getAlbumPhotos(albumId).observe(viewLifecycleOwner, Lifecycle.State.STARTED) { photos->
                 Adapter.submitData(photos)
                 SearchResultCache.searchResults = photos.map {
                     ImageUriItem(id=0,uri=it.uri.toUri(), width = 0, height = 0)
                 }
             }
-        }
+
     }
     private fun setupSelectedUi(selected: List<String>, photosList: List<AlbumPhotoEntity>){
         val toolbar = requireView().findViewById<MaterialToolbar>(R.id.materialToolbar2)
@@ -116,7 +118,7 @@ class AlbumPhotoViewer(private val albumId:String,private val title:String) : Bo
                         "Delete Photos?",
                         "Are you sure you want to delete ${selected.size} photo${if (selected.size == 1) "" else "s"} from this album?"
                     ) {
-                        viewModuel.deleteAlbumPhotos(selected, Adapter, photosList)
+                        viewModel.deleteAlbumPhotos(selected, Adapter, photosList)
                     }
                     true
                 }

@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.PopupWindow
 import android.widget.RadioGroup
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -24,6 +25,7 @@ import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingData
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -49,9 +51,11 @@ import com.youme.memoria.ImageLoading.ImageUriItem
 import com.youme.memoria.PhotoRepository
 import com.youme.memoria.R
 import com.youme.memoria.Utlis.MediaDeleter
+import com.youme.memoria.Utlis.observe
 import com.youme.memoria.imageViewer.imageViewerActivity
 import com.youme.memoria.search.searchHistory.SearchHistroyAdapter
 import com.youme.memoria.search.searchHistory.SearchHistroyViewModel
+import com.youme.memoria.settings.SettingsPrefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -73,6 +77,7 @@ class searchActivity : AppCompatActivity() {
 
     private val removedUris = MutableStateFlow<Set<Uri>>(emptySet())
     private var toDeleteImages = listOf<Uri>()
+
 
 
     private val mediaDeleter = MediaDeleter(this, contextProvider = {this}) { uris -> onImagesRemoved(uris) }
@@ -117,6 +122,7 @@ class searchActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.search_layout)
         setupPadding()
+        observeSearchLayout()
         adapterDateBlocks = GalleryDateAdapter(true,onClick = {uri->
             val intent = Intent(this@searchActivity, imageViewerActivity::class.java)
 
@@ -230,9 +236,8 @@ class searchActivity : AppCompatActivity() {
         staggeredLayoutManager.gapStrategy =
             StaggeredGridLayoutManager.GAP_HANDLING_MOVE_ITEMS_BETWEEN_SPANS
 
-        lifecycleScope.launch {
 
-            searchViewModuel.searchLayout.collectLatest { layout ->
+        searchViewModuel.searchLayout.observe(this, Lifecycle.State.STARTED) { layout ->
                 when(layout){
                     SearchLayout.STAGGERED->{
                         recyclerView.apply {
@@ -249,8 +254,6 @@ class searchActivity : AppCompatActivity() {
                         }
                     }
                 }
-
-            }
 
         }
 
@@ -302,10 +305,14 @@ class searchActivity : AppCompatActivity() {
         }
 
         radioGroup.setOnCheckedChangeListener { _, id ->
-            when(id){
-                R.id.staggerd->{searchViewModuel.setSearchLayout(SearchLayout.STAGGERED)}
-                R.id.dateBlocks->{ searchViewModuel.setSearchLayout(SearchLayout.DATEBLOCKS) }
+            lifecycleScope.launch {
+                SettingsPrefs.setSearchLayout(this@searchActivity,when(id){
+                    R.id.staggerd->{SearchLayout.STAGGERED}
+                    R.id.dateBlocks->{SearchLayout.DATEBLOCKS }
+                    else -> return@launch
+                })
             }
+
         }
 
         popupWindow.showAsDropDown(ancher)
@@ -445,11 +452,16 @@ class searchActivity : AppCompatActivity() {
         }
     }
 
+
     private fun setupSearch(){
         val recyclerView = findViewById<RecyclerView>(R.id.rec)
         val searchBar = findViewById<SearchBar>(R.id.search_bar)
         val searchView = findViewById<SearchView>(R.id.search_view)
         val progressbar = findViewById<LoadingIndicator>(R.id.loading)
+
+        onBackPressedDispatcher.addCallback(this){
+            if (searchView.isShowing) searchView.hide() else finish()
+        }
 
         searchView.setupWithSearchBar(searchBar)
         try {
@@ -512,6 +524,12 @@ class searchActivity : AppCompatActivity() {
             } else false
         }
 
+    }
+
+    private fun observeSearchLayout(){
+        SettingsPrefs.searchLayout(this).observe(this, Lifecycle.State.STARTED){
+            searchViewModuel.setSearchLayout(it)
+        }
     }
 
     private fun setupSearchHistory(){

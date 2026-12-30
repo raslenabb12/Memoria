@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -40,6 +41,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.youme.memoria.ImageLoading.ImagePagingAdapter
 import com.youme.memoria.PhotoRepository
 import com.youme.memoria.R
+import com.youme.memoria.Utlis.observe
 import com.youme.memoria.imageViewer.imageViewerActivity
 import com.youme.memoria.search.searchActivity
 import com.youme.memoria.settings.SettingsPrefs
@@ -57,8 +59,7 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
 
 
     private lateinit var observer: GalleryObserver
-    private  var imageEncodingJob: Job?=null
-    private val imglist = mutableListOf<Uri>()
+
 
     private val indexingViewModel: IndexingViewModel by activityViewModels {
         IndexingViewModelFactory(repo, requireContext().applicationContext)
@@ -75,6 +76,12 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
         repo = PhotoRepository(requireContext())
 
         viewModel = GalleryViewModel(GalleryRepository(requireContext().contentResolver))
+
+
+        indexingViewModel.state.observe(viewLifecycleOwner, Lifecycle.State.STARTED,::onIndexingStateChanged)
+
+
+
 
 
         Adapter = GalleryDateAdapter(onClick = { uri ->
@@ -117,7 +124,6 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
 
     }
     private fun loadGallery() {
-
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
                 viewModel.galleryFlow.collectLatest { pagingData ->
@@ -148,13 +154,8 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
         val toolbar = requireView().findViewById<MaterialToolbar>(R.id.toolbar)
 
         val largeIndicatorBox = requireView().findViewById<MaterialCardView>(R.id.big_indicator)
-        val logText = requireView().findViewById<TextView>(R.id.textView2)
-        val processButton = requireView().findViewById<MaterialButton>(R.id.button)
-        val progressbar  = requireView().findViewById<LinearProgressIndicator>(R.id.progressbar)
 
         val smallIndicatorBox = requireView().findViewById<MaterialCardView>(R.id.small_indicator)
-        val smallIndicatorText = requireView().findViewById<TextView>(R.id.textView12)
-        val smallIndicatorProgress = requireView().findViewById<LinearProgressIndicator>(R.id.prog2)
 
         val collapseButton  = requireView().findViewById<Button>(R.id.button5)
 
@@ -182,85 +183,85 @@ class GalleryFragement  : Fragment(R.layout.gallery_layout){
                 }
             }
 
-
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
-                indexingViewModel.state.collectLatest {state->
-                    when(state){
-                        is IndexingViewModel.IndexingState.Ready -> {
-                            processButton.setIconResource(R.drawable.baseline_play_arrow_24)
-                            logText.text = "Indexed : ${state.processed}/${state.total}"
-
-                            smallIndicatorText.text = "Paused"
-
-                            progressbar.apply {
-                                isIndeterminate=false
-                                max = state.total
-                                progress  =state.processed
-                            }
-                            smallIndicatorProgress.apply {
-                                max = state.total
-                                progress  =state.processed
-                            }
-
-                            processButton.isVisible=true
-                            processButton.setOnClickListener {
-                                //before starting request notfications permissions
-                                requestNotificationPermissionIfNeeded()
-                                logText.text="Loading"
-                                progressbar.isIndeterminate=true
-                            }
-
-                        }
-                        is IndexingViewModel.IndexingState.Running ->{
-                            logText.text = "Indexing: ${state.processed}/${state.total}"
-                            smallIndicatorText.text = "${state.processed}/${state.total}"
-
-                            processButton.setIconResource(R.drawable.baseline_pause_24)
-                            processButton.isVisible=true
-                            processButton.setOnClickListener {
-                                indexingViewModel.pause()
-                                logText.text = "Indexed : ${state.processed}/${state.total}"
-                            }
-
-                            progressbar.isVisible=true
-                            progressbar.isIndeterminate=false
-
-
-                            progressbar.apply {
-                                max =  state.total
-                                progress = state.processed
-                            }
-                            smallIndicatorProgress.apply {
-                                max = state.total
-                                progress  =state.processed
-                            }
-                        }
-                        is IndexingViewModel.IndexingState.Completed ->{
-                            processButton.isVisible=false
-                            logText.text = "Indexing completed: ${state.total}"
-                            progressbar.isIndeterminate=false
-
-
-                            progressbar.apply {
-                                max =  state.total
-                                progress = state.total
-                            }
-                            smallIndicatorProgress.apply {
-                                max = state.total
-                                progress  =state.total
-                            }
-
-
-                            smallIndicatorText.text = "Completed"
-                        }
-                        else -> {}
-                    }
-                }
-            }
-
         }
 
 
+    }
+    private fun onIndexingStateChanged(state: IndexingViewModel.IndexingState){
+        val logText = requireView().findViewById<TextView>(R.id.textView2)
+        val processButton = requireView().findViewById<MaterialButton>(R.id.button)
+        val progressbar  = requireView().findViewById<LinearProgressIndicator>(R.id.progressbar)
+        val smallIndicatorText = requireView().findViewById<TextView>(R.id.textView12)
+        val smallIndicatorProgress = requireView().findViewById<LinearProgressIndicator>(R.id.prog2)
+        when(state){
+            is IndexingViewModel.IndexingState.Ready -> {
+                processButton.setIconResource(R.drawable.baseline_play_arrow_24)
+                logText.text = "Indexed : ${state.processed}/${state.total}"
+
+                smallIndicatorText.text = "Paused"
+
+                progressbar.apply {
+                    isIndeterminate=false
+                    max = state.total
+                    progress  =state.processed
+                }
+                smallIndicatorProgress.apply {
+                    max = state.total
+                    progress  =state.processed
+                }
+
+                processButton.isVisible=true
+                processButton.setOnClickListener {
+                    requestNotificationPermissionIfNeeded()
+                    logText.text="Loading"
+                    progressbar.isIndeterminate=true
+                }
+
+            }
+            is IndexingViewModel.IndexingState.Running ->{
+                logText.text = "Indexing: ${state.processed}/${state.total}"
+                smallIndicatorText.text = "${state.processed}/${state.total}"
+
+                processButton.setIconResource(R.drawable.baseline_pause_24)
+                processButton.isVisible=true
+                processButton.setOnClickListener {
+                    indexingViewModel.pause()
+                    logText.text = "Indexed : ${state.processed}/${state.total}"
+                }
+
+                progressbar.isVisible=true
+                progressbar.isIndeterminate=false
+
+
+                progressbar.apply {
+                    max =  state.total
+                    progress = state.processed
+                }
+                smallIndicatorProgress.apply {
+                    max = state.total
+                    progress  =state.processed
+                }
+            }
+            is IndexingViewModel.IndexingState.Completed ->{
+                processButton.isVisible=false
+                logText.text = "Indexing completed: ${state.total}"
+                progressbar.isIndeterminate=false
+
+
+                progressbar.apply {
+                    max =  state.total
+                    progress = state.total
+                }
+                smallIndicatorProgress.apply {
+                    max = state.total
+                    progress  =state.total
+                }
+
+
+                smallIndicatorText.text = "Completed"
+            }
+            else -> {}
+        }
     }
     private fun animateIndicator(visibleView : View,hiddenView : View,toolbar: MaterialToolbar?=null){
         visibleView.animate().scaleX(0f).scaleY(0f).setDuration(200).withEndAction {

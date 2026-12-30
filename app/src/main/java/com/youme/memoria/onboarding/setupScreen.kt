@@ -24,6 +24,7 @@ import com.youme.memoria.Gallery.IndexingViewModelFactory
 import com.youme.memoria.MainActivity
 import com.youme.memoria.PhotoRepository
 import com.youme.memoria.R
+import com.youme.memoria.Utlis.observe
 import com.youme.memoria.settings.FoldersManager.FolderPrefs
 import com.youme.memoria.settings.FoldersManager.FoldersManager
 import kotlinx.coroutines.flow.collectLatest
@@ -59,13 +60,12 @@ class SetupScreen : AppCompatActivity() {
 
     private fun setupFinal(){
         val continueButton = findViewById<Button>(R.id.button16)
-        lifecycleScope.launch {
-            combine(indexingViewModel.isPermissionGrandted,folderPref.selectedBuckets){hasMediaAccess,selectedFolders->
-                hasMediaAccess && (selectedFolders.isNotEmpty())
-            }.collectLatest {isGranted->
-                continueButton.isEnabled =isGranted
-            }
+        combine(indexingViewModel.isPermissionGrandted,folderPref.selectedBuckets){hasMediaAccess,selectedFolders->
+            hasMediaAccess && (selectedFolders.isNotEmpty())
+        }.observe(this) {isGranted->
+            continueButton.isEnabled =isGranted
         }
+
 
         continueButton.setOnClickListener {
             lifecycleScope.launch {
@@ -80,15 +80,12 @@ class SetupScreen : AppCompatActivity() {
 
     private fun setupMediaAccess(){
         val permissionButton = findViewById<MaterialButton>(R.id.perButton)
-        lifecycleScope.launch {
-            indexingViewModel.isPermissionGrandted.collectLatest { isGranted->
-                permissionButton.isEnabled = !isGranted
-                permissionButton.text = if (isGranted) "Permission Granted" else "Grant Media Permission"
-                findViewById<MaterialButton>(R.id.SelFolder).isEnabled=isGranted
+        indexingViewModel.isPermissionGrandted.observe(this){ isGranted->
+            permissionButton.isEnabled = !isGranted
+            permissionButton.text = if (isGranted) "Permission Granted" else "Grant Media Permission"
+            findViewById<MaterialButton>(R.id.SelFolder).isEnabled=isGranted
 
-                indexingViewModel.getAvailableFolders()
-
-            }
+            indexingViewModel.getAvailableFolders()
         }
 
         permissionButton.setOnClickListener {
@@ -113,11 +110,10 @@ class SetupScreen : AppCompatActivity() {
 
 
 
-        lifecycleScope.launch {
-            indexingViewModel.folderPrefs.selectedBuckets.collectLatest {selectedFolders->
-                selectedTextInto.text = "${selectedFolders.size} Selected"
-            }
+        indexingViewModel.folderPrefs.selectedBuckets.observe(this) {selectedFolders->
+            selectedTextInto.text = "${selectedFolders.size} Selected"
         }
+
 
 
 
