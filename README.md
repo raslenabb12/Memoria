@@ -57,6 +57,8 @@ Memoria is an open-source Android app that finds photos from a description like 
 
 [See all features →](docs/FEATURES.md)
 
+`⭐ If you like Memoria, consider giving it a star!`
+
 ## How it works
 
 Images are encoded with Apple's MobileCLIP-S0 and text with a custom multilingual encoder, both on TFLite. Results are ranked by cosine similarity.
